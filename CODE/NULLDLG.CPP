@@ -3195,6 +3195,7 @@ int Com_Scenario_Dialog(bool skirmish)
 	/*........................................................................
 	Init scenario values, only the first time through
 	........................................................................*/
+	Session.LoadGame = false;
 	Special.IsCaptureTheFlag = Rule.IsMPCaptureTheFlag;
 	if (first_time) {
 		Session.Options.Credits = Rule.MPDefaultMoney;	// init credits & credit buffer

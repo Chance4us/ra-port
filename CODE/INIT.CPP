@@ -510,6 +510,9 @@ bool Select_Game(bool fade)
 	*/
 	if (Session.Type == GAME_SKIRMISH) {
 		Session.Type = GAME_NORMAL;
+		Session.LoadGame = false;
+		Clear_Vector(&Session.Players);
+		Clear_Scenario();
 		selection = SEL_NONE;
 	} else if (Session.Type == GAME_NORMAL) {
 		selection = SEL_NONE;

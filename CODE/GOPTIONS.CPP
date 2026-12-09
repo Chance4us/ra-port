@@ -104,23 +104,24 @@ void GameOptionsClass::Process(void)
 		int text = _constants[index].Text;
 		buttonsel[index] = NULL;
 
-		if (Session.Type != GAME_NORMAL && !_constants[index].Multiplay) {
+		if (Session.Type != GAME_NORMAL && !_constants[index].Multiplay &&
+			!(Session.Type == GAME_SKIRMISH && text == TXT_LOAD_MISSION)) {
 			continue;
 		}
 
-		if ( (Session.Type == GAME_SKIRMISH ||
-					Session.Type == GAME_INTERNET) && text == TXT_SAVE_MISSION) {
+		// Allow saving in single-player Skirmish matches
+		if (Session.Type == GAME_INTERNET && text == TXT_SAVE_MISSION) {
 			continue;
 		}
 
 #ifdef FIXIT_VERSION_3
-		if (Session.Type != GAME_NORMAL && ( num_players < 2 ) &&
+		if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH && ( num_players < 2 ) &&
 					text == TXT_SAVE_MISSION) {
 			continue;
 		}
 #else
 #ifdef FIXIT_MULTI_SAVE
-		if (Session.Type != GAME_NORMAL && (num_players < 2 || PlayingAgainstVersion == VERSION_RED_ALERT_104) &&
+		if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH && (num_players < 2 || PlayingAgainstVersion == VERSION_RED_ALERT_104) &&
 					text == TXT_SAVE_MISSION) {
 			continue;
 		}
@@ -452,7 +453,7 @@ void GameOptionsClass::Process(void)
 
 				case (BUTTON_SAVE):
 					display = true;
-					if (Session.Type == GAME_NORMAL) {
+					if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
 						LoadOptionsClass(LoadOptionsClass::SAVE).Process();
 
 					} else {
