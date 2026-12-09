@@ -3119,12 +3119,13 @@ int Com_Scenario_Dialog(bool skirmish)
 	TextButtonClass cancelbtn(BUTTON_CANCEL, TXT_CANCEL, TPF_BUTTON, d_cancel_x, d_cancel_y, d_cancel_w, d_cancel_h);
 
 	SliderClass difficulty(BUTTON_DIFFICULTY, d_name_x, optionlist.Y + optionlist.Height + d_margin1 + d_margin1, d_dialog_w - (d_name_x-d_dialog_x)*2, 8*RESFACTOR, true);
+	// Personal default: preselect Hard difficulty for Skirmish
 	if (Rule.IsFineDifficulty) {
 		difficulty.Set_Maximum(5);
-		difficulty.Set_Value(2);
+		difficulty.Set_Value(4);
 	} else {
 		difficulty.Set_Maximum(3);
-		difficulty.Set_Value(1);
+		difficulty.Set_Value(2);
 	}
 
 	/*
@@ -3200,9 +3201,10 @@ int Com_Scenario_Dialog(bool skirmish)
 		Session.Options.Bases = Rule.IsMPBasesOn;			// init scenario parameters
 		Session.Options.Tiberium = Rule.IsMPTiberiumGrow;
 		Session.Options.Goodies = Rule.IsMPCrates;
-		Session.Options.AIPlayers = 0;
+		// Personal defaults: 7 AI players and 12 starting units in Skirmish
+		Session.Options.AIPlayers = skirmish ? 7 : 0;
 		Special.IsShadowGrow = Rule.IsMPShadowGrow;
-		Session.Options.UnitCount = (SessionClass::CountMax[Session.Options.Bases] + SessionClass::CountMin[Session.Options.Bases]) / 2;
+		Session.Options.UnitCount = skirmish ? 12 : ((SessionClass::CountMax[Session.Options.Bases] + SessionClass::CountMin[Session.Options.Bases]) / 2);
 		first_time = false;
 	}
 

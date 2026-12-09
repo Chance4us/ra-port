@@ -549,6 +549,12 @@ void Keyboard_Process(KeyNumType & input)
 	}
 #endif
 
+	// Personal tweak: pressing ESC during a live Skirmish match opens the Options menu directly
+	if (plain == KN_ESC && Session.Type == GAME_SKIRMISH) {
+		SpecialDialog = SDLG_OPTIONS;
+		input = KN_NONE;
+	}
+
 	/*
 	**	Process prerecorded team selection. This will be an additive select
 	**	if the SHIFT key is held down. It will create the team if the
