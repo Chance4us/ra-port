@@ -550,7 +550,7 @@ void Keyboard_Process(KeyNumType & input)
 #endif
 
 	// Personal tweak: pressing ESC during a live Skirmish match opens the Options menu directly
-	if (plain == KN_ESC && Session.Type == GAME_SKIRMISH) {
+	if (plain == KN_ESC && (Session.Type == GAME_SKIRMISH || Session.Type == GAME_NORMAL)) {
 		SpecialDialog = SDLG_OPTIONS;
 		input = KN_NONE;
 	}

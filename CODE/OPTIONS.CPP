@@ -35,7 +35,7 @@ char const * const OptionsClass::HotkeyName = "DOSHotkeys";
  *   07/21/1994 JLB : Created.                                                                 *
  *=============================================================================================*/
 OptionsClass::OptionsClass(void) :
-	GameSpeed(3),
+	GameSpeed(2), // Personal default: +1 (one step faster than normal)
 	ScrollRate(3),
 #ifdef WIN32
 	Volume(".40"),			// was .295
