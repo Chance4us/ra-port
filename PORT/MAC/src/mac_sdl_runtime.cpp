@@ -973,10 +973,6 @@ static void mac_sdl_pump_events(bool allow_idle_delay)
 				if (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) { dy = -dy; }
 				if (x >= bx + bw) {
 					MacSidebarWheel -= dy;
-				} else if (x >= bx) {
-					// Positive wheel input now zooms out; the original view is the closest level.
-					if (dy > 0) MacRequestedZoom = 0.5; else if (dy < 0) MacRequestedZoom = 1.0;
-					MacZoomAnchorX = x; MacZoomAnchorY = y;
 				}
 				break;
 			}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Command & Conquer: Red Alert
+Comment=Play Red Alert
+Exec="/home/user/Games/ra1/birchcode/ra-port/scripts/run_linux_dev.sh" --no-build --build-dir "/home/user/Games/ra1/birchcode/ra-port/build-linux"
+Path=/home/user/Games/ra1/birchcode/ra-port
+Icon=/home/user/Games/ra1/birchcode/ra-port/packaging/icons/redalert.png
+StartupWMClass=redalert_linux
+Terminal=false
+Categories=Game;StrategyGame;
