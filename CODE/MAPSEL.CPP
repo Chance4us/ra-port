@@ -117,8 +117,11 @@ char const * Map_Selection(void)
 	void const * scold1 =   MFCD::Retrieve("TONEY4.AUD");
 	void const * country1 = MFCD::Retrieve("TONEY10.AUD");
 
+	int map_off_x = max(0, (SeenBuff.Get_Width() - 640) / 2);
+	int map_off_y = max(0, (SeenBuff.Get_Height() - 400) / 2);
 #ifdef WIN32
 	GraphicBufferClass *pseudoseenbuff = new GraphicBufferClass(320, 200, (void*)NULL);
+	GraphicBufferClass *scalebuff = new GraphicBufferClass(640, 400, (void*)NULL);
 #endif
 
 //	fixed oldvolume = Options.ScoreVolume;
@@ -133,10 +136,12 @@ char const * Map_Selection(void)
 
 #ifdef WIN32
 	pseudoseenbuff->Clear();
+	scalebuff->Clear();
 	Animate_Frame(anim, *pseudoseenbuff, 1);
 	for(int x=0; x<256; x++) memset(&PaletteInterpolationTable[x][0],x,256);
 	CopyType = 1;
-	Interpolate_2X_Scale(pseudoseenbuff , &SeenBuff , 0);
+	Interpolate_2X_Scale(pseudoseenbuff , scalebuff , 0);
+	scalebuff->Blit(SeenBuff, 0, 0, map_off_x, map_off_y, 640, 400);
 #else
 	HidPage.Clear();
 	Animate_Frame(anim, HidPage, 1);
@@ -155,7 +160,8 @@ char const * Map_Selection(void)
 #ifdef WIN32
 		CopyType = 1;
 		Animate_Frame(anim, *pseudoseenbuff, frame++);
-		Interpolate_2X_Scale(pseudoseenbuff , &SeenBuff , NULL);
+		Interpolate_2X_Scale(pseudoseenbuff , scalebuff , NULL);
+		scalebuff->Blit(SeenBuff, 0, 0, map_off_x, map_off_y, 640, 400);
 		CopyType = 0;
 #else
 		Animate_Frame(anim, SeenPage, frame++);
@@ -209,7 +215,8 @@ char const * Map_Selection(void)
 		if (AllSurfaces.SurfacesRestored) {
 			AllSurfaces.SurfacesRestored=FALSE;
 			CopyType = 1;
-			Interpolate_2X_Scale(pseudoseenbuff , &SeenBuff , NULL);
+			Interpolate_2X_Scale(pseudoseenbuff , scalebuff , NULL);
+			scalebuff->Blit(SeenBuff, 0, 0, map_off_x, map_off_y, 640, 400);
 			CopyType = 0;
 		}
 #endif
@@ -261,7 +268,11 @@ char const * Map_Selection(void)
 //	BlackPalette.Set(FADE_PALETTE_SLOW, Call_Back);
 //	SeenPage.Clear();
 
-	Fancy_Text_Print(TXT_STAND_BY, 160 * RESFACTOR, 190 * RESFACTOR, GadgetClass::Get_Color_Scheme(), TBLACK, TPF_CENTER|TPF_6PT_GRAD|TPF_DROPSHADOW);
+	Fancy_Text_Print(TXT_STAND_BY, (160 * RESFACTOR) + map_off_x, (190 * RESFACTOR) + map_off_y, GadgetClass::Get_Color_Scheme(), TBLACK, TPF_CENTER|TPF_6PT_GRAD|TPF_DROPSHADOW);
+#ifdef WIN32
+	delete scalebuff;
+	delete pseudoseenbuff;
+#endif
 
 	/*
 	**	Create the new scenario filename from the selection. The filename is
@@ -293,9 +304,11 @@ char const * Map_Selection(void)
 int Mouse_Over_Spot(int house, int scenario)
 {
 	int retval = -1;
+	int map_off_x = max(0, (SeenBuff.Get_Width() - 640) / 2);
+	int map_off_y = max(0, (SeenBuff.Get_Height() - 400) / 2);
 	for (int selection = 0; selection < 3 && MapCoords[house][scenario][selection].x != -1; selection++) {
-		int mousex = Get_Mouse_X() / RESFACTOR;
-		int mousey = Get_Mouse_Y() / RESFACTOR;
+		int mousex = (Get_Mouse_X() - map_off_x) / RESFACTOR;
+		int mousey = (Get_Mouse_Y() - map_off_y) / RESFACTOR;
 		if (mousex >= MapCoords[house][scenario][selection].x &&
 			 mousey >= MapCoords[house][scenario][selection].y &&
 			 mousex <= MapCoords[house][scenario][selection].x+11 &&

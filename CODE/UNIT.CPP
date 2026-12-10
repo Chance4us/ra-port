@@ -1253,7 +1253,7 @@ void UnitClass::Enter_Idle_Mode(bool initial)
 #endif
 		} else {
 
-			if (Mission == MISSION_GUARD || Mission == MISSION_GUARD_AREA || MissionControl[Mission].IsParalyzed || MissionControl[Mission].IsZombie) {
+			if (Mission == MISSION_GUARD || Mission == MISSION_GUARD_AREA || (Mission != MISSION_NONE && (MissionControl[Mission].IsParalyzed || MissionControl[Mission].IsZombie))) {
 				return;
 			}
 
@@ -4436,7 +4436,6 @@ if (*b != STRUCT_REPAIR) {
 			} else {
 				TechnoClass * techno = As_Techno(target);
 				if (techno != NULL) {
-					ArchiveTarget = target;
 
 					/*
 					**	Determine if the transport is already in radio contact. If so, then just move

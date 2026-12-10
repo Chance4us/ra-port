@@ -297,6 +297,10 @@ bool Save_Game(int id, char const * descr, bool )
 		save_net = 1;
 	} else {
 		sprintf(name, "SAVEGAME.%03d", id);
+		if (Session.Type == GAME_SKIRMISH) {
+			save_net = 1;
+			scenario |= 0x80000000U;
+		}
 	}
 
 	/*
@@ -464,6 +468,13 @@ bool Load_Game(int id)
 
 	if (fstraw.Get(&scenario, sizeof(scenario)) != sizeof(scenario)) {
 		return(false);
+	}
+	if (scenario & 0x80000000U) {
+		scenario &= ~0x80000000U;
+		load_net = 1;
+		Session.Type = GAME_SKIRMISH;
+	} else {
+		Session.Type = GAME_NORMAL;
 	}
 
 	if (fstraw.Get(&house, sizeof(house)) != sizeof(house)) {
@@ -834,7 +845,8 @@ bool Load_Game(int id)
 			return(false);
 		}
 		//!!!!!!!!!! put Fixup_Player_Units() here
-		Session.LoadGame = true;
+		// Skirmish runs locally without network frame sync, so do not leave Session.LoadGame sticky
+		Session.LoadGame = (Session.Type != GAME_SKIRMISH);
 	}
 
 	Map.Reload_Sidebar();	// re-load sidebar art.
@@ -1129,7 +1141,11 @@ bool Load_MPlayer_Values(Straw & file)
 	file.Get(&Seed, sizeof(Seed));
 	file.Get(&Whom, sizeof(Whom));
 	file.Get(&Special, sizeof(SpecialClass));
-	file.Get(&Options, sizeof(GameOptionsClass));
+	GameOptionsClass saved_options;
+	file.Get(&saved_options, sizeof(GameOptionsClass));
+	if (Session.Type != GAME_SKIRMISH) {
+		Options = saved_options;
+	}
 
 	return (true);
 }

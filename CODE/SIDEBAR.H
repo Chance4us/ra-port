@@ -167,7 +167,7 @@ class SidebarClass: public PowerClass
 					OBJECT_HEIGHT=24,				// Pixel height of each buildable object.
 					OBJECT_WIDTH=32,				// Pixel width of each buildable object.
 					STRIP_WIDTH=35,				// Width of strip (not counting border lines).
-					MAX_VISIBLE=4,					// Number of object slots visible at any one time.
+					MAX_VISIBLE=6,					// Personal tweak: 3 visible slots to keep scroll arrows away from bottom edge
 #ifdef WIN32
 					SCROLL_RATE=12,				// The pixel jump while scrolling (larger is faster).
 #else

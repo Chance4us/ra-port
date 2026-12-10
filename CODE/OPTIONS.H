@@ -67,6 +67,8 @@ class OptionsClass {
 		unsigned IsScoreRepeat:1;	// Score should repeat?
 		unsigned IsScoreShuffle:1;	// Score list should shuffle?
 		unsigned IsPaletteScroll:1;// Allow palette scrolling?
+		bool SkipIntro;
+		bool Classic108AI;
 
 		/*
 		**	These are the hotkeys used for keyboard control.

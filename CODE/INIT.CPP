@@ -266,10 +266,12 @@ bool Init_Game(int , char * [])
 	}
 	#endif
 
+	Options.Load_Settings();
+
 	/*
 	**	Play the startup animation.
 	*/
-	if (!Special.IsFromInstall && !Special.IsFromWChat) {
+	if (!Special.IsFromInstall && !Special.IsFromWChat && !Options.SkipIntro) {
 		VisiblePage.Clear();
 //		Mono_Printf("Playing Intro\n");
 		Play_Intro();
@@ -510,6 +512,9 @@ bool Select_Game(bool fade)
 	*/
 	if (Session.Type == GAME_SKIRMISH) {
 		Session.Type = GAME_NORMAL;
+		Session.LoadGame = false;
+		Clear_Vector(&Session.Players);
+		Clear_Scenario();
 		selection = SEL_NONE;
 	} else if (Session.Type == GAME_NORMAL) {
 		selection = SEL_NONE;
@@ -2509,6 +2514,7 @@ static void Load_Wide_Title(void)
 
 void Load_Title_Page(bool visible)
 {
+	HidPage.Clear();
 #ifdef WIN32
 	Load_Title_Screen("TITLE.PCX", &HidPage, CCPalette);
 	Load_Wide_Title();

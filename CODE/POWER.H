@@ -55,7 +55,7 @@ class PowerClass : public RadarClass
 			POWER_X=10*ICON_PIXEL_W,
 #ifdef WIN32
 			POWER_Y= (7+70+13),
-			POWER_HEIGHT=(200-(7+70+13)),
+			POWER_HEIGHT=(200-(7+70+13)+48),
 #else
 			POWER_Y= (88+9),
 			POWER_HEIGHT=80,

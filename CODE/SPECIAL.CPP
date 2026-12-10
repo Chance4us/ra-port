@@ -441,8 +441,8 @@ int Fetch_Difficulty(void)
 {
 	int const w = 250 * RESFACTOR;
 	int const h = 80 * RESFACTOR;
-	int const x = ((320 * RESFACTOR)/2) - w/2;
-	int const y = ((200 * RESFACTOR)/2) - h/2;
+	int const x = ((ScreenWidth)/2) - w/2;
+	int const y = ((ScreenHeight)/2) - h/2;
 	int const bwidth = 30 * RESFACTOR;
 
 	/*
@@ -477,12 +477,13 @@ int Fetch_Difficulty(void)
 	**	Create the slider button.
 	*/
 	SliderClass slider(2, x+20*RESFACTOR, y+h - 29*RESFACTOR, w - 40*RESFACTOR, 8*RESFACTOR, true);
+	// Personal default: preselect Hard difficulty for Campaign
 	if (Rule.IsFineDifficulty) {
 		slider.Set_Maximum(5);
-		slider.Set_Value(2);
+		slider.Set_Value(4);
 	} else {
 		slider.Set_Maximum(3);
-		slider.Set_Value(1);
+		slider.Set_Value(2);
 	}
 	slider.Add(*buttonlist);
 

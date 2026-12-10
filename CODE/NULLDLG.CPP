@@ -1588,7 +1588,7 @@ static int Com_Settings_Dialog( SerialSettingsType *settings )
 	int d_dialog_w = SeenBuff.Get_Width();									// dialog width
 	int d_dialog_h = 200 * RESFACTOR;									// dialog height
 	int d_dialog_x = 0;		// dialog x-coord
-	int d_dialog_y = ((200 * RESFACTOR - d_dialog_h) / 2);		// dialog y-coord
+	int d_dialog_y = ((ScreenHeight - d_dialog_h) / 2);		// dialog y-coord
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);		// center x-coord
 
 	int d_txt6_h = 7 * RESFACTOR;										// ht of 6-pt text
@@ -2872,7 +2872,7 @@ int Com_Scenario_Dialog(bool skirmish)
 	int d_dialog_w = SeenBuff.Get_Width();									// dialog width
 	int d_dialog_h = 200 * RESFACTOR;									// dialog height
 	int d_dialog_x = 0;		// dialog x-coord
-	int d_dialog_y = ((200 * RESFACTOR - d_dialog_h) / 2);		// dialog y-coord
+	int d_dialog_y = ((ScreenHeight - d_dialog_h) / 2);		// dialog y-coord
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);		// center x-coord
 
 	int d_txt6_h = 6 * RESFACTOR+1;										// ht of 6-pt text
@@ -3119,12 +3119,13 @@ int Com_Scenario_Dialog(bool skirmish)
 	TextButtonClass cancelbtn(BUTTON_CANCEL, TXT_CANCEL, TPF_BUTTON, d_cancel_x, d_cancel_y, d_cancel_w, d_cancel_h);
 
 	SliderClass difficulty(BUTTON_DIFFICULTY, d_name_x, optionlist.Y + optionlist.Height + d_margin1 + d_margin1, d_dialog_w - (d_name_x-d_dialog_x)*2, 8*RESFACTOR, true);
+	// Personal default: preselect Hard difficulty for Skirmish
 	if (Rule.IsFineDifficulty) {
 		difficulty.Set_Maximum(5);
-		difficulty.Set_Value(2);
+		difficulty.Set_Value(4);
 	} else {
 		difficulty.Set_Maximum(3);
-		difficulty.Set_Value(1);
+		difficulty.Set_Value(2);
 	}
 
 	/*
@@ -3194,15 +3195,17 @@ int Com_Scenario_Dialog(bool skirmish)
 	/*........................................................................
 	Init scenario values, only the first time through
 	........................................................................*/
+	Session.LoadGame = false;
 	Special.IsCaptureTheFlag = Rule.IsMPCaptureTheFlag;
 	if (first_time) {
 		Session.Options.Credits = Rule.MPDefaultMoney;	// init credits & credit buffer
 		Session.Options.Bases = Rule.IsMPBasesOn;			// init scenario parameters
 		Session.Options.Tiberium = Rule.IsMPTiberiumGrow;
 		Session.Options.Goodies = Rule.IsMPCrates;
-		Session.Options.AIPlayers = 0;
+		// Personal defaults: 7 AI players and 12 starting units in Skirmish
+		Session.Options.AIPlayers = skirmish ? 7 : 0;
 		Special.IsShadowGrow = Rule.IsMPShadowGrow;
-		Session.Options.UnitCount = (SessionClass::CountMax[Session.Options.Bases] + SessionClass::CountMin[Session.Options.Bases]) / 2;
+		Session.Options.UnitCount = skirmish ? 12 : ((SessionClass::CountMax[Session.Options.Bases] + SessionClass::CountMin[Session.Options.Bases]) / 2);
 		first_time = false;
 	}
 
@@ -4754,7 +4757,7 @@ int Com_Show_Scenario_Dialog(void)
 	int d_dialog_w = SeenBuff.Get_Width();									// dialog width
 	int d_dialog_h = 200 * RESFACTOR;									// dialog height
 	int d_dialog_x = 0;		// dialog x-coord
-	int d_dialog_y = ((200 * RESFACTOR - d_dialog_h) / 2);		// dialog y-coord
+	int d_dialog_y = ((ScreenHeight - d_dialog_h) / 2);		// dialog y-coord
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);		// center x-coord
 
 	int d_txt6_h = 6 * RESFACTOR+1;										// ht of 6-pt text
@@ -6295,7 +6298,7 @@ static int Phone_Dialog (void)
 	int d_dialog_w = 280 * RESFACTOR;									// dialog width
 	int d_dialog_h = 160 * RESFACTOR;									// dialog height
 	int d_dialog_x = ((MacSDL_IsLegacyViewport() ? 320 * RESFACTOR : SeenBuff.Get_Width()) - d_dialog_w) / 2;		// dialog x-coord
-	int d_dialog_y = ((200 * RESFACTOR - d_dialog_h) / 2);		// dialog y-coord
+	int d_dialog_y = ((ScreenHeight - d_dialog_h) / 2);		// dialog y-coord
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);		// center x-coord
 
 	int d_txt6_h = 7 * RESFACTOR;										// ht of 6-pt text

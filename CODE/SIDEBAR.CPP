@@ -702,7 +702,11 @@ void SidebarClass::Draw_It(bool complete)
 			*/
 			CC_Draw_Shape(SidebarShape, 0, RadX, 8*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
 			CC_Draw_Shape(SidebarMiddleShape, shape, RadX, (8+80)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
+			// Extend sidebar frame for 6 slots, then re-render PowerClass on top so no mid-bar cap from SidebarBottomShape remains
+			CC_Draw_Shape(SidebarMiddleShape, shape, RadX, (8+80)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
 			CC_Draw_Shape(SidebarBottomShape, shape, RadX, (8+80+50)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
+			CC_Draw_Shape(SidebarBottomShape, shape, RadX, (8+80+50+48)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
+			PowerClass::Draw_It(true);
 
 			Repair.Draw_Me(true);
 			Upgrade.Draw_Me(true);

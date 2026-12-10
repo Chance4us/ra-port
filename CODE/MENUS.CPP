@@ -9,6 +9,8 @@
  */
 
 #include "function.h"
+#include "checkbox.h"
+#include "textbtn.h"
 #ifdef WIN32
 #include "ccdde.h"
 #else	//WIN32
@@ -432,6 +434,70 @@ int Do_Menu(char const ** strings, bool )
  * HISTORY:                                                                *
  *   05/17/1995 BRR : Created.                                             *
  *=========================================================================*/
+static void Main_Menu_Options_Dialog(void)
+{
+	int d_dialog_w = 240 * RESFACTOR;
+	int d_dialog_h = 104 * RESFACTOR;
+	int d_dialog_x = (SeenBuff.Get_Width() - d_dialog_w) / 2;
+	int d_dialog_y = (SeenBuff.Get_Height() - d_dialog_h) / 2;
+	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);
+
+	int btn_w = 180 * RESFACTOR;
+	int btn_h = 11 * RESFACTOR;
+	int btn_x = d_dialog_cx - (btn_w / 2);
+	int btn1_y = d_dialog_y + (28 * RESFACTOR);
+	int btn2_y = btn1_y + (18 * RESFACTOR);
+
+	char skip_label[64];
+	char ai108_label[64];
+	strcpy(skip_label, Options.SkipIntro ? "[X] Skip Intro" : "[  ] Skip Intro");
+	strcpy(ai108_label, Options.Classic108AI ? "[X] Original 1.08 AI" : "[  ] Original 1.08 AI");
+
+	TextButtonClass skip_btn(101, skip_label, TPF_BUTTON, btn_x, btn1_y, btn_w, btn_h);
+	TextButtonClass ai108_btn(102, ai108_label, TPF_BUTTON, btn_x, btn2_y, btn_w, btn_h);
+
+	int d_ok_w = 48 * RESFACTOR;
+	int d_ok_h = 10 * RESFACTOR;
+	TextButtonClass ok_btn(103, TXT_OK, TPF_BUTTON, d_dialog_cx - (d_ok_w / 2), d_dialog_y + d_dialog_h - (18 * RESFACTOR), d_ok_w, d_ok_h);
+
+	GadgetClass * commands = &skip_btn;
+	ai108_btn.Add_Tail(*commands);
+	ok_btn.Add_Tail(*commands);
+
+	bool display = true;
+	bool process = true;
+	while (process) {
+		Call_Back();
+		if (display) {
+			strcpy(skip_label, Options.SkipIntro ? "[X] Skip Intro" : "[  ] Skip Intro");
+			strcpy(ai108_label, Options.Classic108AI ? "[X] Original 1.08 AI" : "[  ] Original 1.08 AI");
+			Hide_Mouse();
+			Set_Logic_Page(HidPage);
+			Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
+			Draw_Caption(TXT_OPTIONS, d_dialog_x, d_dialog_y, d_dialog_w);
+			commands->Flag_List_To_Redraw();
+			commands->Draw_All();
+			HidPage.Blit(SeenPage);
+			Show_Mouse();
+			Set_Logic_Page(SeenBuff);
+			display = false;
+		}
+		KeyNumType input = commands->Input();
+		if (input == (101 | KN_BUTTON)) {
+			Options.SkipIntro = !Options.SkipIntro;
+			Options.Save_Settings();
+			display = true;
+		} else if (input == (102 | KN_BUTTON)) {
+			Options.Classic108AI = !Options.Classic108AI;
+			Options.Save_Settings();
+			display = true;
+		} else if (input == (103 | KN_BUTTON) || input == KN_RETURN || input == KN_ESC) {
+			Options.Save_Settings();
+			process = false;
+		}
+	}
+}
+
 int Main_Menu(unsigned long )
 {
 	/*
@@ -452,48 +518,50 @@ int Main_Menu(unsigned long )
 //	#endif
 #endif	//WIN32
 #endif	//FIXIT_VERSION_3
-	int	d_dialog_x = 85 * RESFACTOR;
-	int	d_dialog_y = 75 * RESFACTOR;
+	int	off_x = (ScreenWidth - 640) / 2;
+	int	off_y = (ScreenHeight - 400) / 2;
+	int	d_dialog_x = 85 * RESFACTOR + off_x;
+	int	d_dialog_y = 75 * RESFACTOR + off_y;
 	int	d_dialog_cx = d_dialog_x + (d_dialog_w / 2);
 
 	int	d_start_w = 118 * RESFACTOR;
 	int	d_start_h = 9 * RESFACTOR;
-	int	d_start_x = 102 * RESFACTOR;
+	int	d_start_x = 102 * RESFACTOR + off_x;
 #ifndef FIXIT_VERSION_3			//	Removed button from main menu.
 #if defined(WIN32) && !defined(INTERNET_OFF) // Denzil 5/1/98 - no internet play
 	int	d_internet_w = 118 * RESFACTOR;
 	int	d_internet_h = 9 * RESFACTOR;
-	int	d_internet_x = 102 * RESFACTOR;
+	int	d_internet_x = 102 * RESFACTOR + off_x;
 #endif	//WIN32
 #endif
 
 //#if defined(MPEGMOVIE) // Denzil 6/26/98 Video settings
 //	int	d_movie_w = 118 * RESFACTOR;
 //	int	d_movie_h = 9 * RESFACTOR;
-//	int	d_movie_x = 102 * RESFACTOR;
+//	int	d_movie_x = 102 * RESFACTOR + off_x;
 //#endif
 
 	int	d_load_w = 118 * RESFACTOR;
 	int	d_load_h = 9 * RESFACTOR;
-	int	d_load_x = 102 * RESFACTOR;
+	int	d_load_x = 102 * RESFACTOR + off_x;
 
 	int	d_multi_w = 118 * RESFACTOR;
 	int	d_multi_h = 9 * RESFACTOR;
-	int	d_multi_x = 102 * RESFACTOR;
+	int	d_multi_x = 102 * RESFACTOR + off_x;
 
 	int	d_intro_w = 118 * RESFACTOR;
 	int	d_intro_h = 9 * RESFACTOR;
-	int	d_intro_x = 102 * RESFACTOR;
+	int	d_intro_x = 102 * RESFACTOR + off_x;
 
 	int	d_exit_w = 118 * RESFACTOR;    //changed value to 118 V.Grippi
 	int	d_exit_h = 9 * RESFACTOR;
-	int     d_exit_x = 102 *RESFACTOR;   //Added V.Grippi
+	int     d_exit_x = 102 * RESFACTOR + off_x;   //Added V.Grippi
 
 	int starty = d_dialog_y + (12 * RESFACTOR);
 
 //#if defined(WIN32) && !defined(INTERNET_OFF) // Denzil 5/1/98 - No internet play
 //#ifndef FIXIT_VERSION_3
-	static int	max_buttons = 7;
+	static int	max_buttons = 8;
 //#else
 //	static int	max_buttons = 6;
 //#endif
@@ -514,6 +582,7 @@ int Main_Menu(unsigned long )
 		BUTTON_MULTI,
 		BUTTON_INTRO,
 		BUTTON_EXIT,
+		BUTTON_OPTIONS,
 	};
 #else	//	FIXIT_VERSION_3
 	enum {
@@ -548,7 +617,7 @@ int Main_Menu(unsigned long )
 	KeyNumType input;								// input from user
 	int retval;										// return value
 	int curbutton;
-	TextButtonClass * buttons[7];
+	TextButtonClass * buttons[8];
 	unsigned long starttime;
 
 	/*
@@ -557,16 +626,16 @@ int Main_Menu(unsigned long )
 	ControlClass * commands = NULL;				// the button list
 
 #ifdef FIXIT_VERSION_3
-	int ystep = 14 * RESFACTOR;
+	int ystep = 10 * RESFACTOR;
 	if( bExpansionCS )
 	{
 		if( bExpansionAM )
 			ystep = 12 * RESFACTOR;
 		else
-			ystep = 13 * RESFACTOR;
+			ystep = 11 * RESFACTOR;
 	}
 	else if( bExpansionAM )
-		ystep = 13 * RESFACTOR;
+		ystep = 11 * RESFACTOR;
 
 	TextButtonClass expandbtnCS( BUTTON_EXPAND, TXT_WOL_CS_MISSIONS, TPF_BUTTON, d_start_x, starty, d_start_w, d_start_h );
 	if( bExpansionCS )
@@ -575,8 +644,8 @@ int Main_Menu(unsigned long )
 	if( bExpansionAM )
 		starty += ystep;
 #else
-	int ystep = 12 * RESFACTOR;
-	if (expansions) ystep = 10 * RESFACTOR;
+	int ystep = 10 * RESFACTOR;
+	if (expansions) ystep = 9 * RESFACTOR;
 	
 	TextButtonClass expandbtn (BUTTON_EXPAND, TXT_NEW_MISSIONS, TPF_BUTTON, d_start_x, starty, d_start_w, d_start_h);
 	if (expansions) starty += ystep;
@@ -603,6 +672,9 @@ int Main_Menu(unsigned long )
 	starty += ystep;
 
 	TextButtonClass introbtn(BUTTON_INTRO, TXT_INTRO, TPF_BUTTON, d_intro_x, starty, d_intro_w, d_intro_h);
+	starty += ystep;
+
+	TextButtonClass optionsbtn(BUTTON_OPTIONS, TXT_OPTIONS, TPF_BUTTON, d_intro_x, starty, d_intro_w, d_intro_h);
 	starty += ystep;
 
 	TextButtonClass exitbtn(BUTTON_EXIT, TXT_EXIT_GAME, TPF_BUTTON,
@@ -643,6 +715,7 @@ int Main_Menu(unsigned long )
 	loadbtn.Add_Tail(*commands);
 	multibtn.Add_Tail(*commands);
 	introbtn.Add_Tail(*commands);
+	optionsbtn.Add_Tail(*commands);
 	exitbtn.Add_Tail(*commands);
 
 	/*
@@ -657,7 +730,8 @@ int Main_Menu(unsigned long )
 	buttons[3] = &loadbtn;
 	buttons[4] = &multibtn;
 	buttons[5] = &introbtn;
-	buttons[6] = &exitbtn;
+	buttons[6] = &optionsbtn;
+	buttons[7] = &exitbtn;
 #else
 	if (expansions) {
 		curbutton = 0;
@@ -671,7 +745,8 @@ int Main_Menu(unsigned long )
 	buttons[3] = &loadbtn;
 	buttons[4] = &multibtn;
 	buttons[5] = &introbtn;
-	buttons[6] = &exitbtn;
+	buttons[6] = &optionsbtn;
+	buttons[7] = &exitbtn;
 #endif
 
 	buttons[curbutton]->Turn_On();
@@ -852,6 +927,11 @@ int Main_Menu(unsigned long )
 			case (BUTTON_INTRO | KN_BUTTON):
 				retval = (input & 0x7FFF) - BUTTON_EXPAND;
 				process = false;
+				break;
+
+			case (BUTTON_OPTIONS | KN_BUTTON):
+				Main_Menu_Options_Dialog();
+				display = true;
 				break;
 
 			case (BUTTON_EXIT | KN_BUTTON):

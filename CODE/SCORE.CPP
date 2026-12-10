@@ -86,10 +86,13 @@ struct Fame {
 ScoreAnimClass *ScoreObjs[MAXSCOREOBJS];
 
 
+static int ScoreOffsetX = 0;
+static int ScoreOffsetY = 0;
+
 ScoreAnimClass::ScoreAnimClass(int x, int y, void const * data)
 {
-	XPos = x * RESFACTOR;
-	YPos = y * RESFACTOR;
+	XPos = (x * RESFACTOR) + ScoreOffsetX;
+	YPos = (y * RESFACTOR) + ScoreOffsetY;
 	Timer = 0;
 	DataPtr = data;
 }
@@ -319,6 +322,8 @@ static char const   _redpal[]={0xD0,0xD1,0xD7,0xD3,0xD9,0xD5,0xDA,0xD7,0xDB,0xD9
 static char const _yellowpal[]={0x0,0x0,0xEC,0x0,0xEB,0x0,0xEA,0x0,0xE9,0x0,0x0,0x0,0x0,0x0,0xED,0x0};
 void ScoreClass::Presentation(void)
 {
+	ScoreOffsetX = max(0, (SeenBuff.Get_Width() - 640) / 2);
+	ScoreOffsetY = max(0, (SeenBuff.Get_Height() - 400) / 2);
 #ifdef WIN32
 //	if (Keyboard != NULL) return;
 #endif
@@ -327,8 +332,8 @@ void ScoreClass::Presentation(void)
 	static int const _gditxy[2]={ 90, 90};
 
 #if defined(FRENCH) || defined(GERMAN)
-	static int const _gditxx[2]={130,150};
-	static int const _nodtxx[2]={130,150};
+	static int const _gditxx[2]={122,150};
+	static int const _nodtxx[2]={122,150};
 #else
 	static int const _gditxx[2]={135,150};
 	static int const _nodtxx[2]={135,150};
@@ -574,9 +579,9 @@ Keyboard->Clear();
 	Alloc_Object(new ScorePrintClass(buffer, 274,  26, _greenpal));
 	Alloc_Object(new ScorePrintClass(buffer, 274,  38, _greenpal));
 	Call_Back_Delay(8);
-	SeenBuff.Draw_Line(274*RESFACTOR, 48*RESFACTOR, 313*RESFACTOR, 48*RESFACTOR, WHITE);
+	SeenBuff.Draw_Line(274*RESFACTOR + ScoreOffsetX, 48*RESFACTOR + ScoreOffsetY, 313*RESFACTOR + ScoreOffsetX, 48*RESFACTOR + ScoreOffsetY, WHITE);
 	Call_Back_Delay(1);
-	SeenBuff.Draw_Line(274*RESFACTOR, 48*RESFACTOR, 313*RESFACTOR, 48*RESFACTOR, GREEN);
+	SeenBuff.Draw_Line(274*RESFACTOR + ScoreOffsetX, 48*RESFACTOR + ScoreOffsetY, 313*RESFACTOR + ScoreOffsetX, 48*RESFACTOR + ScoreOffsetY, GREEN);
 
 	sprintf(buffer,"%5d", total);
 	Alloc_Object(new ScorePrintClass(buffer, 286,  50, _greenpal));
@@ -889,6 +894,8 @@ void Cycle_Wait_Click(bool cycle)
 		}
 	}
 	Keyboard->Clear();
+	ScoreOffsetX = 0;
+	ScoreOffsetY = 0;
 }
 
 void ScoreClass::Do_Nod_Buildings_Graph(void)
@@ -1053,14 +1060,14 @@ void ScoreClass::Do_GDI_Graph(void const * yellowptr, void const * redptr, int g
 		if (i != gdikilled) {
 #ifdef WIN32
 			Set_Logic_Page(*PseudoSeenBuff);
-			CC_Draw_Shape(yellowptr, i, xpos*RESFACTOR, ypos*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
+			CC_Draw_Shape(yellowptr, i, xpos*RESFACTOR + ScoreOffsetX, ypos*RESFACTOR + ScoreOffsetY, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
 			Set_Logic_Page(SeenBuff);
 #endif
-			CC_Draw_Shape(yellowptr, i, xpos*RESFACTOR, ypos*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
+			CC_Draw_Shape(yellowptr, i, xpos*RESFACTOR + ScoreOffsetX, ypos*RESFACTOR + ScoreOffsetY, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
 		} else {
-			HidPage.Blit(SeenPage, 0, 0, xpos*RESFACTOR, ypos*RESFACTOR, (3+gdikilled)*RESFACTOR, 8*RESFACTOR);
+			HidPage.Blit(SeenPage, 0, 0, xpos*RESFACTOR + ScoreOffsetX, ypos*RESFACTOR + ScoreOffsetY, (3+gdikilled)*RESFACTOR, 8*RESFACTOR);
 #ifdef WIN32
-			HidPage.Blit(*PseudoSeenBuff, 0, 0, xpos*RESFACTOR, ypos*RESFACTOR, (3+gdikilled)*RESFACTOR, 8*RESFACTOR);
+			HidPage.Blit(*PseudoSeenBuff, 0, 0, xpos*RESFACTOR + ScoreOffsetX, ypos*RESFACTOR + ScoreOffsetY, (3+gdikilled)*RESFACTOR, 8*RESFACTOR);
 #endif
 		}
 
@@ -1074,10 +1081,10 @@ void ScoreClass::Do_GDI_Graph(void const * yellowptr, void const * redptr, int g
 			Call_Back_Delay(2);
 //BG		}
 	}
-	CC_Draw_Shape(yellowptr, gdikilled, xpos*RESFACTOR, ypos*RESFACTOR   , WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
+	CC_Draw_Shape(yellowptr, gdikilled, xpos*RESFACTOR + ScoreOffsetX, ypos*RESFACTOR + ScoreOffsetY   , WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
 #ifdef WIN32
 	Set_Logic_Page(*PseudoSeenBuff);
-	CC_Draw_Shape(yellowptr, gdikilled, xpos*RESFACTOR, ypos*RESFACTOR   , WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
+	CC_Draw_Shape(yellowptr, gdikilled, xpos*RESFACTOR + ScoreOffsetX, ypos*RESFACTOR + ScoreOffsetY   , WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
 	Set_Logic_Page(SeenBuff);
 #endif
 	Count_Up_Print("%d", gkilled, gkilled, 297, ypos+ 2);
@@ -1092,14 +1099,14 @@ void ScoreClass::Do_GDI_Graph(void const * yellowptr, void const * redptr, int g
 		if (i != nodkilled) {
 #ifdef WIN32
 			Set_Logic_Page(*PseudoSeenBuff);
-			CC_Draw_Shape(redptr, i, xpos*RESFACTOR, (ypos+12)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
+			CC_Draw_Shape(redptr, i, xpos*RESFACTOR + ScoreOffsetX, (ypos+12)*RESFACTOR + ScoreOffsetY, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
 			Set_Logic_Page(SeenBuff);
 #endif
-			CC_Draw_Shape(redptr, i, xpos*RESFACTOR, (ypos+12)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
+			CC_Draw_Shape(redptr, i, xpos*RESFACTOR + ScoreOffsetX, (ypos+12)*RESFACTOR + ScoreOffsetY, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
 		} else {
-			HidPage.Blit(SeenPage, 0, 0, xpos*RESFACTOR, (ypos+12)*RESFACTOR, (3+nodkilled)*RESFACTOR, 8*RESFACTOR);
+			HidPage.Blit(SeenPage, 0, 0, xpos*RESFACTOR + ScoreOffsetX, (ypos+12)*RESFACTOR + ScoreOffsetY, (3+nodkilled)*RESFACTOR, 8*RESFACTOR);
 #ifdef WIN32
-			HidPage.Blit(*PseudoSeenBuff, 0, 0, xpos*RESFACTOR, (ypos+12)*RESFACTOR, (3+nodkilled)*RESFACTOR, 8*RESFACTOR);
+			HidPage.Blit(*PseudoSeenBuff, 0, 0, xpos*RESFACTOR + ScoreOffsetX, (ypos+12)*RESFACTOR + ScoreOffsetY, (3+nodkilled)*RESFACTOR, 8*RESFACTOR);
 #endif
 		}
 
@@ -1121,10 +1128,10 @@ void ScoreClass::Do_GDI_Graph(void const * yellowptr, void const * redptr, int g
 	*/
 #ifdef WIN32
 	Set_Logic_Page(*PseudoSeenBuff);
-	CC_Draw_Shape(   redptr, nodkilled, xpos*RESFACTOR, (ypos+12)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
+	CC_Draw_Shape(   redptr, nodkilled, xpos*RESFACTOR + ScoreOffsetX, (ypos+12)*RESFACTOR + ScoreOffsetY, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
 	Set_Logic_Page(SeenBuff);
 #endif
-	CC_Draw_Shape(   redptr, nodkilled, xpos*RESFACTOR, (ypos+12)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
+	CC_Draw_Shape(   redptr, nodkilled, xpos*RESFACTOR + ScoreOffsetX, (ypos+12)*RESFACTOR + ScoreOffsetY, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
 	Count_Up_Print("%d", nkilled, nkilled, 297, ypos+14);
 /*BG	if (!Keyboard->Check()) */ Call_Back_Delay(40);
 }
@@ -1312,9 +1319,9 @@ void ScoreClass::Print_Minutes(int minutes)
 	} else {
 		sprintf(str, Text_String(TXT_SCORE_TIMEFORMAT2), minutes);
 	}
-	SeenPage.Print(str, 275*RESFACTOR, 9*RESFACTOR, TBLACK, TBLACK);
+	SeenPage.Print(str, 275*RESFACTOR + ScoreOffsetX, 9*RESFACTOR + ScoreOffsetY, TBLACK, TBLACK);
 #ifdef WIN32
-	PseudoSeenBuff->Print(str, 275*RESFACTOR, 9*RESFACTOR, TBLACK, TBLACK);
+	PseudoSeenBuff->Print(str, 275*RESFACTOR + ScoreOffsetX, 9*RESFACTOR + ScoreOffsetY, TBLACK, TBLACK);
 #endif
 }
 
@@ -1344,9 +1351,9 @@ void ScoreClass::Count_Up_Print(char *str, int percent, int maxval, int xpos, in
 	char destbuf[64];
 
 	sprintf(destbuf, str, percent <= maxval ? percent : maxval);
-	SeenPage.Print(	destbuf, xpos * RESFACTOR, ypos * RESFACTOR, TBLACK, BLACK);
+	SeenPage.Print(	destbuf, xpos * RESFACTOR + ScoreOffsetX, ypos * RESFACTOR + ScoreOffsetY, TBLACK, BLACK);
 #ifdef WIN32
-	PseudoSeenBuff->Print(	destbuf, xpos * RESFACTOR, ypos * RESFACTOR, TBLACK, BLACK);
+	PseudoSeenBuff->Print(	destbuf, xpos * RESFACTOR + ScoreOffsetX, ypos * RESFACTOR + ScoreOffsetY, TBLACK, BLACK);
 #endif
 }
 
@@ -1385,7 +1392,7 @@ void ScoreClass::Input_Name(char str[], int xpos, int ypos, char const pal[])
 	** we can use it to restore the letter's background instead of filling
 	** with black.
 	*/
-	HidPage.Blit(HidPage, 0, 100*RESFACTOR, 0, 0, 100*RESFACTOR, 100*RESFACTOR);
+	HidPage.Blit(HidPage, ScoreOffsetX, 100*RESFACTOR + ScoreOffsetY, ScoreOffsetX, ScoreOffsetY, 100*RESFACTOR, 100*RESFACTOR);
 
 	do {
 		Call_Back();
@@ -1412,23 +1419,23 @@ void ScoreClass::Input_Name(char str[], int xpos, int ypos, char const pal[])
 				if (index) {
 					str[--index] = 0;
 
-					int xposindex6 = (xpos+(index*6))*RESFACTOR;
-					HidPage.Blit(SeenPage, xposindex6, (ypos-100)*RESFACTOR, xposindex6, ypos*RESFACTOR, 6*RESFACTOR, 6*RESFACTOR);
+					int xposindex6 = (xpos+(index*6))*RESFACTOR + ScoreOffsetX;
+					HidPage.Blit(SeenPage, xposindex6, (ypos-100)*RESFACTOR + ScoreOffsetY, xposindex6, ypos*RESFACTOR + ScoreOffsetY, 6*RESFACTOR, 6*RESFACTOR);
 		#ifdef WIN32
-					HidPage.Blit(*PseudoSeenBuff, xposindex6, (ypos-100)*RESFACTOR, xposindex6, ypos*RESFACTOR, 6*RESFACTOR, 6*RESFACTOR);
+					HidPage.Blit(*PseudoSeenBuff, xposindex6, (ypos-100)*RESFACTOR + ScoreOffsetY, xposindex6, ypos*RESFACTOR + ScoreOffsetY, 6*RESFACTOR, 6*RESFACTOR);
 		#endif
-					HidPage.Blit(HidPage,  xposindex6, (ypos-100)*RESFACTOR, xposindex6, ypos*RESFACTOR, 6*RESFACTOR, 6*RESFACTOR);
+					HidPage.Blit(HidPage,  xposindex6, (ypos-100)*RESFACTOR + ScoreOffsetY, xposindex6, ypos*RESFACTOR + ScoreOffsetY, 6*RESFACTOR, 6*RESFACTOR);
 				}
 
 			} else if (key != KA_RETURN) {			//else if (key != KN_RETURN && key!=KN_KEYPAD_RETURN) {
 				ascii = key;					//ascii = KN_To_KA(key);
 				if (ascii >= 'a' && ascii <= 'z') ascii -= ('a' - 'A');
 				if ( (ascii >= '!' && ascii <= KA_TILDA) || ascii == ' ') {
-					HidPage.Blit(SeenPage, (xpos + (index*6))*RESFACTOR, (ypos-100)*RESFACTOR, (xpos + (index*6))*RESFACTOR, ypos*RESFACTOR, 6*RESFACTOR, 6*RESFACTOR);
+					HidPage.Blit(SeenPage, (xpos + (index*6))*RESFACTOR + ScoreOffsetX, (ypos-100)*RESFACTOR + ScoreOffsetY, (xpos + (index*6))*RESFACTOR + ScoreOffsetX, ypos*RESFACTOR + ScoreOffsetY, 6*RESFACTOR, 6*RESFACTOR);
 		#ifdef WIN32
-					HidPage.Blit(*PseudoSeenBuff, (xpos + (index*6))*RESFACTOR, (ypos-100)*RESFACTOR, (xpos + (index*6))*RESFACTOR, ypos*RESFACTOR, 6*RESFACTOR, 6*RESFACTOR);
+					HidPage.Blit(*PseudoSeenBuff, (xpos + (index*6))*RESFACTOR + ScoreOffsetX, (ypos-100)*RESFACTOR + ScoreOffsetY, (xpos + (index*6))*RESFACTOR + ScoreOffsetX, ypos*RESFACTOR + ScoreOffsetY, 6*RESFACTOR, 6*RESFACTOR);
 		#endif
-					HidPage.Blit(HidPage, (xpos + (index*6))*RESFACTOR, (ypos-100)*RESFACTOR, (xpos + (index*6))*RESFACTOR, ypos*RESFACTOR, 6*RESFACTOR, 6*RESFACTOR);
+					HidPage.Blit(HidPage, (xpos + (index*6))*RESFACTOR + ScoreOffsetX, (ypos-100)*RESFACTOR + ScoreOffsetY, (xpos + (index*6))*RESFACTOR + ScoreOffsetX, ypos*RESFACTOR + ScoreOffsetY, 6*RESFACTOR, 6*RESFACTOR);
 					str[index] = ascii;
 					str[index+1] = 0;
 
@@ -1456,20 +1463,20 @@ void Animate_Cursor(int pos, int ypos)
 
 	ypos += 6;	// move cursor to bottom of letter
 
-	ypos *= RESFACTOR;
+	ypos = (ypos * RESFACTOR) + ScoreOffsetY;
 
 	// If they moved the cursor, erase old one and force state=0, to make green draw right away
 	if (pos != _lastpos) {
-		HidPage.Blit(SeenPage, (HALLFAME_X + (_lastpos*6))*RESFACTOR, ypos-100*RESFACTOR, (HALLFAME_X + (_lastpos*6))*RESFACTOR, ypos, 6*RESFACTOR, 1*RESFACTOR);
+		HidPage.Blit(SeenPage, (HALLFAME_X + (_lastpos*6))*RESFACTOR + ScoreOffsetX, ypos-100*RESFACTOR, (HALLFAME_X + (_lastpos*6))*RESFACTOR + ScoreOffsetX, ypos, 6*RESFACTOR, 1*RESFACTOR);
 #ifdef WIN32
-		HidPage.Blit(*PseudoSeenBuff, (HALLFAME_X + (_lastpos*6))*RESFACTOR, ypos-100*RESFACTOR, (HALLFAME_X + (_lastpos*6))*RESFACTOR, ypos, 6*RESFACTOR, 1*RESFACTOR);
+		HidPage.Blit(*PseudoSeenBuff, (HALLFAME_X + (_lastpos*6))*RESFACTOR + ScoreOffsetX, ypos-100*RESFACTOR, (HALLFAME_X + (_lastpos*6))*RESFACTOR + ScoreOffsetX, ypos, 6*RESFACTOR, 1*RESFACTOR);
 #endif
 		_lastpos = pos;
 		_state = 0;
 	}
-	SeenBuff.Draw_Line((HALLFAME_X + (pos*6))*RESFACTOR, ypos, (HALLFAME_X + (pos*6)+5)*RESFACTOR, ypos, _state ? LTBLUE : TBLACK);
+	SeenBuff.Draw_Line((HALLFAME_X + (pos*6))*RESFACTOR + ScoreOffsetX, ypos, (HALLFAME_X + (pos*6)+5)*RESFACTOR + ScoreOffsetX, ypos, _state ? LTBLUE : TBLACK);
 #ifdef WIN32
-	PseudoSeenBuff->Draw_Line((HALLFAME_X + (pos*6))*RESFACTOR, ypos, (HALLFAME_X + (pos*6)+5)*RESFACTOR, ypos, _state ? LTBLUE : TBLACK);
+	PseudoSeenBuff->Draw_Line((HALLFAME_X + (pos*6))*RESFACTOR + ScoreOffsetX, ypos, (HALLFAME_X + (pos*6)+5)*RESFACTOR + ScoreOffsetX, ypos, _state ? LTBLUE : TBLACK);
 #endif
 	/*
 	** Toggle the color of the cursor, green or black, if it's time to do so.
@@ -1737,8 +1744,13 @@ extern int CopyType;
 void Multi_Score_Presentation(void)
 {
 	char remap[16];
+	int off_x = max(0, (SeenBuff.Get_Width() - 640) / 2);
+	int off_y = max(0, (SeenBuff.Get_Height() - 400) / 2);
+	ScoreOffsetX = off_x;
+	ScoreOffsetY = off_y;
 #ifdef WIN32
 	GraphicBufferClass *pseudoseenbuff = new GraphicBufferClass(320, 200, (void*)NULL);
+	GraphicBufferClass *scalebuff = new GraphicBufferClass(640, 400, (void*)NULL);
 	PseudoSeenBuff = new GraphicBufferClass(SeenBuff.Get_Width(),SeenBuff.Get_Height(),(void*)NULL);
 #endif
 
@@ -1760,10 +1772,12 @@ void Multi_Score_Presentation(void)
 	*/
 #ifdef WIN32
 	pseudoseenbuff->Clear();
+	scalebuff->Clear();
 	Animate_Frame(anim, *pseudoseenbuff, 1);
 for(int x=0; x<256; x++) memset(&PaletteInterpolationTable[x][0],x,256);
 CopyType = 1;
-	Interpolate_2X_Scale(pseudoseenbuff , &SeenBuff , 0);
+	Interpolate_2X_Scale(pseudoseenbuff , scalebuff , 0);
+	scalebuff->Blit(SeenBuff, 0, 0, off_x, off_y, 640, 400);
 #else
 	Animate_Frame(anim, HidPage, 1);
 	HidPage.Blit(SeenPage);
@@ -1775,7 +1789,8 @@ CopyType = 1;
 #ifdef WIN32
 		Animate_Frame(anim, *pseudoseenbuff, frame++);
 		CopyType = 1;
-		Interpolate_2X_Scale(pseudoseenbuff , &SeenBuff , NULL);
+		Interpolate_2X_Scale(pseudoseenbuff , scalebuff , NULL);
+		scalebuff->Blit(SeenBuff, 0, 0, off_x, off_y, 640, 400);
 		CopyType = 0;
 #else
 		Animate_Frame(anim, SeenPage, frame++);
@@ -1786,7 +1801,9 @@ CopyType = 1;
 
 #ifdef WIN32
 	CopyType = 1;
-	Interpolate_2X_Scale(pseudoseenbuff , PseudoSeenBuff , NULL);
+	PseudoSeenBuff->Clear();
+	Interpolate_2X_Scale(pseudoseenbuff , scalebuff , NULL);
+	scalebuff->Blit(*PseudoSeenBuff, 0, 0, off_x, off_y, 640, 400);
 	CopyType = 0;
 #endif
 
@@ -1874,8 +1891,11 @@ CopyType = 1;
 	SeenPage.Clear();
 	GamePalette.Set();
 #ifdef WIN32
+	delete scalebuff;
 	delete PseudoSeenBuff;
 #endif
+	ScoreOffsetX = 0;
+	ScoreOffsetY = 0;
 	Set_Font(oldfont);
 	FontXSpacing = oldfontxspacing;
 	ControlQ = 0;

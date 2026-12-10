@@ -1,0 +1,17 @@
+gamescope -W 1920 -H 1080 -w 640 -h 400 -S integer -- ./build-linux/redalert_linux
+
+
+RA_FULLSCREEN=1
+RA_WIDESCREEN=1
+
+
+Öffne die Datei `~/.local/share/applications/redalert.desktop` mit einem Texteditor und ergänze `env RA_FULLSCREEN=1 RA_WIDESCREEN=1` vor dem `Exec=`-Befehl, zum Beispiel:```ini
+Exec=env RA_FULLSCREEN=1 RA_WIDESCREEN=1 /home/user/Games/ra1/birchcode/ra-port/build-linux/redalert_linux
+
+
+
+gamescope -f -W 1920 -H 1080 -w 640 -h 400 -S integer -- ./redalert_linux
+
+
+
+gamescope -f -W 1920 -H 1080 -w 960 -h 540 -S integer -- env RA_FULLSCREEN=1 RA_WIDESCREEN=1 ./redalert_linux
