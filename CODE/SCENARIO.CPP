@@ -2627,6 +2627,10 @@ void Assign_Houses(void)
 			difficulty = (DiffType)(difficulty - 1);
 		}
 		housep->Assign_Handicap(difficulty);
+		if (Session.Type == GAME_SKIRMISH && difficulty == DIFF_HARD) {
+			housep->BuildDelay = fixed(1, 3);
+			housep->Attack = TICKS_PER_MINUTE * 4;
+		}
 	}
 
 	for (i = Session.Players.Count()+Session.Options.AIPlayers; i < Rule.MaxPlayers; i++) {

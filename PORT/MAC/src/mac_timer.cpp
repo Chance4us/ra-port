@@ -89,20 +89,25 @@ void MacMM_PumpTimers(void)
 		if (!timer->active || !timer->callback) continue;
 		// DWORD wraps at 32 bits; native long is 64 bits on macOS/Linux.
 		// Use the matching signed width so a future deadline stays negative.
-		if ((LONG)(now - timer->next_due) < 0) continue;
+		int fired = 0;
+		while (timer->active && timer->callback && (LONG)(now - timer->next_due) >= 0 && fired < 4) {
+			UINT id = timer->id;
+			UINT flags = timer->flags;
+			DWORD user = timer->user;
+			LPTIMECALLBACK callback = timer->callback;
 
-		UINT id = timer->id;
-		UINT flags = timer->flags;
-		DWORD user = timer->user;
-		LPTIMECALLBACK callback = timer->callback;
+			if (flags == TIME_PERIODIC) {
+				timer->next_due += timer->delay;
+				if ((LONG)(now - timer->next_due) >= (LONG)(timer->delay * 4)) {
+					timer->next_due = now + timer->delay;
+				}
+			} else {
+				timer->active = false;
+			}
 
-		if (flags == TIME_PERIODIC) {
-			timer->next_due = now + timer->delay;
-		} else {
-			timer->active = false;
+			callback(id, 0, user, 0, 0);
+			fired++;
 		}
-
-		callback(id, 0, user, 0, 0);
 	}
 
 	MacMMPumping = false;
