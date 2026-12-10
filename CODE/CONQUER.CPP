@@ -2169,13 +2169,11 @@ Mono_Set_Cursor(0,0);
 			FrameTimer = framedelay;
 		}
 	} else {
-		if (Options.GameSpeed != 0) {
-			FrameTimer = Options.GameSpeed +
-				(PlayerPtr->Difficulty == DIFF_EASY ? 1 : 0) -
-				(PlayerPtr->Difficulty == DIFF_HARD ? 1 : 0);
-		} else {
-			FrameTimer = Options.GameSpeed + (PlayerPtr->Difficulty == DIFF_EASY ? 1 : 0);
-		}
+		int target_delay = (int)Options.GameSpeed +
+			(PlayerPtr->Difficulty == DIFF_EASY ? 1 : 0) -
+			(PlayerPtr->Difficulty == DIFF_HARD ? 1 : 0);
+		if (target_delay < 1) target_delay = 1;
+		FrameTimer = target_delay;
 	}
 
 	/*
