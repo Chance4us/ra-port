@@ -524,7 +524,7 @@ void OptionsClass::Adjust_Palette(PaletteClass const & oldpal, PaletteClass & ne
 #include <cstdio>
 static void Save_Custom_Options(bool skip_intro, bool classic_ai, unsigned int game_speed, unsigned int scroll_rate)
 {
-	FILE *f = std::fopen("assets/redalert/allies/INSTALL/CUSTOM_OPTS.INI", "w");
+	FILE *f = std::fopen("CUSTOM_OPTS.INI", "w");
 	if (f) {
 		std::fprintf(f, "SkipIntro=%d\nClassic108AI=%d\nGameSpeed=%u\nScrollRate=%u\n",
 			skip_intro ? 1 : 0, classic_ai ? 1 : 0, game_speed, scroll_rate);
@@ -534,7 +534,7 @@ static void Save_Custom_Options(bool skip_intro, bool classic_ai, unsigned int g
 
 static void Load_Custom_Options(bool &skip_intro, bool &classic_ai, unsigned int &game_speed, int &scroll_rate)
 {
-	FILE *f = std::fopen("assets/redalert/allies/INSTALL/CUSTOM_OPTS.INI", "r");
+	FILE *f = std::fopen("CUSTOM_OPTS.INI", "r");
 	if (f) {
 		int s_val = 0, a_val = 0;
 		unsigned int gs_val = game_speed, sr_val = scroll_rate;
