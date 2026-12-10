@@ -429,7 +429,7 @@ void GameControlsClass::Process(void)
 			** the save process; restore it when we're done, so multiplayer games don't
 			** go out of sync.
 			*/
-			if (Session.Type == GAME_NORMAL) {
+			if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
 				Options.GameSpeed = gamespeed;
 				Options.Save_Settings();			// save new value
 			} else {
