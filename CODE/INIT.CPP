@@ -266,10 +266,12 @@ bool Init_Game(int , char * [])
 	}
 	#endif
 
+	Options.Load_Settings();
+
 	/*
 	**	Play the startup animation.
 	*/
-	if (!Special.IsFromInstall && !Special.IsFromWChat) {
+	if (!Special.IsFromInstall && !Special.IsFromWChat && !Options.SkipIntro) {
 		VisiblePage.Clear();
 //		Mono_Printf("Playing Intro\n");
 		Play_Intro();

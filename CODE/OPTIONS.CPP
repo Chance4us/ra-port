@@ -55,6 +55,8 @@ OptionsClass::OptionsClass(void) :
 	IsScoreRepeat(false),
 	IsScoreShuffle(false),
 	IsPaletteScroll(true),
+	SkipIntro(false),
+	Classic108AI(false),
 
 	KeyForceMove1(KN_LALT),
 	KeyForceMove2(KN_RALT),
@@ -519,6 +521,29 @@ void OptionsClass::Adjust_Palette(PaletteClass const & oldpal, PaletteClass & ne
  *   07/03/1996 JLB : Reworked to use new INI handler.                                         *
  *   07/30/1996 JLB : Handles hotkeys.                                                         *
  *=============================================================================================*/
+#include <cstdio>
+static void Save_Custom_Options(bool skip_intro, bool classic_ai)
+{
+	FILE *f = std::fopen("assets/redalert/allies/INSTALL/CUSTOM_OPTS.INI", "w");
+	if (f) {
+		std::fprintf(f, "SkipIntro=%d\nClassic108AI=%d\n", skip_intro ? 1 : 0, classic_ai ? 1 : 0);
+		std::fclose(f);
+	}
+}
+
+static void Load_Custom_Options(bool &skip_intro, bool &classic_ai)
+{
+	FILE *f = std::fopen("assets/redalert/allies/INSTALL/CUSTOM_OPTS.INI", "r");
+	if (f) {
+		int s_val = 0, a_val = 0;
+		if (std::fscanf(f, "SkipIntro=%d\nClassic108AI=%d\n", &s_val, &a_val) == 2) {
+			skip_intro = (s_val != 0);
+			classic_ai = (a_val != 0);
+		}
+		std::fclose(f);
+	}
+}
+
 void OptionsClass::Load_Settings(void)
 {
 	/*
@@ -548,6 +573,7 @@ void OptionsClass::Load_Settings(void)
 	Set_Shuffle(ini.Get_Bool(OPTIONS, "IsScoreShuffle", IsScoreShuffle));
 	SlowPalette = ini.Get_Bool(OPTIONS, "SlowPalette", SlowPalette);
 	IsPaletteScroll = ini.Get_Bool(OPTIONS, "PaletteScroll", IsPaletteScroll);
+	Load_Custom_Options(SkipIntro, Classic108AI);
 
 	KeyForceMove1 = (KeyNumType)ini.Get_Int(HotkeyName, "KeyForceMove1", KeyForceMove1);
 	KeyForceMove2 = (KeyNumType)ini.Get_Int(HotkeyName, "KeyForceMove2", KeyForceMove2);
@@ -690,6 +716,8 @@ void OptionsClass::Save_Settings (void)
 	*/
 	static char const * const OPTIONS = "Options";
 	ini.Put_Int(OPTIONS, "GameSpeed", GameSpeed);
+	ini.Put_Bool(OPTIONS, "SkipIntro", SkipIntro);
+	ini.Put_Bool(OPTIONS, "Classic108AI", Classic108AI);
 	ini.Put_Int(OPTIONS, "ScrollRate", ScrollRate);
 	ini.Put_Fixed(OPTIONS, "Brightness", Brightness);
 	ini.Put_Fixed(OPTIONS, "Volume", Volume);
@@ -764,6 +792,7 @@ void OptionsClass::Save_Settings (void)
 	**	Write the INI data out to a file.
 	*/
 	ini.Save(file);
+	Save_Custom_Options(SkipIntro, Classic108AI);
 }
 
 

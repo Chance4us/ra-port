@@ -3450,7 +3450,7 @@ void HouseClass::MPlayer_Defeated(void)
 	**	If this is a computer controlled house, then all computer controlled
 	**	houses become paranoid.
 	*/
-	if (IQ == Rule.MaxIQ && !IsHuman && Rule.IsComputerParanoid) {
+	if (!IsHuman && ((IQ == Rule.MaxIQ && Rule.IsComputerParanoid) || (Options.Classic108AI && Session.Type == GAME_SKIRMISH))) {
 		Computer_Paranoid();
 	}
 
@@ -7323,8 +7323,8 @@ bool HouseClass::Is_Allowed_To_Ally(HousesType house) const
 	}
 
 #ifdef FIXIT_VERSION_3
-	// Fix to prevent ally with computer.
-	if ( !HouseClass::As_Pointer(house)->IsHuman) {
+	// Fix to prevent ally with computer (allow AI-to-AI alliances when Original 1.08 AI is enabled).
+	if ( !HouseClass::As_Pointer(house)->IsHuman && !( !IsHuman && Options.Classic108AI )) {
 		return(false);
 	}
 #else	//	FIXIT_VERSION_3
