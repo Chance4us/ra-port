@@ -148,13 +148,35 @@ void PowerClass::Draw_It(bool complete)
 				}
 
 //				LogicPage->Fill_Rect(POWER_X, POWER_Y, POWER_X+POWER_WIDTH-1, POWER_Y+POWER_HEIGHT-1, LTGREY);
+				// Keep full original top graphic (Frame 0, 56*RESFACTOR) intact
 				CC_Draw_Shape(PowerBarShape, 0, RadX, 88 * RESFACTOR, WINDOW_MAIN, flags | SHAPE_NORMAL | SHAPE_WIN_REL, remap);
 
 #ifdef WIN32
-				/*
-				** Hires power strip is too big to fit into a shape so it is in two parts
-				*/
-				CC_Draw_Shape(PowerBarShape, 1, RadX, (88 * RESFACTOR) + (56*RESFACTOR), WINDOW_MAIN, flags | SHAPE_NORMAL | SHAPE_WIN_REL, remap);
+				// Cache the bottom-most straight rectangular section of Frame 0 (32px / 16*RESFACTOR lower: Y=46..56)
+				int strip_w = 12 * RESFACTOR;
+				int strip_h = 10 * RESFACTOR;
+				static GraphicBufferClass * cached_strip = NULL;
+				static void const * cached_remap = (void const *)-1;
+				static ShapeFlags_Type cached_flags = (ShapeFlags_Type)-1;
+				if (cached_strip == NULL) {
+					cached_strip = new GraphicBufferClass(strip_w, strip_h);
+				}
+				if (cached_strip != NULL && (cached_remap != remap || cached_flags != flags)) {
+					GraphicViewPortClass * old_page = Set_Logic_Page(cached_strip);
+					Set_Window(WINDOW_EDITOR, 0, 0, strip_w, strip_h);
+					CC_Draw_Shape(SidebarClass::SidebarBottomShape, 0, 0, -4 * RESFACTOR, WINDOW_EDITOR, SHAPE_NORMAL | SHAPE_WIN_REL);
+					CC_Draw_Shape(PowerBarShape, 0, 0, -46 * RESFACTOR, WINDOW_EDITOR, flags | SHAPE_NORMAL | SHAPE_WIN_REL, remap);
+					Set_Logic_Page(old_page);
+					cached_remap = remap;
+					cached_flags = flags;
+				}
+				if (cached_strip != NULL) {
+					for (int off = 0; off < 50 * RESFACTOR; off += strip_h) {
+						int h = ((50 * RESFACTOR) - off < strip_h) ? ((50 * RESFACTOR) - off) : strip_h;
+						cached_strip->Blit(*LogicPage, 0, 0, RadX, ((88 + 56) * RESFACTOR) + off, 10 * RESFACTOR, h);
+					}
+				}
+				CC_Draw_Shape(PowerBarShape, 1, RadX, (88 * RESFACTOR) + ((56+48)*RESFACTOR), WINDOW_MAIN, flags | SHAPE_NORMAL | SHAPE_WIN_REL, remap);
 #endif
 				/*
 				**	Determine how much the power production exceeds or falls short
@@ -165,6 +187,8 @@ void PowerClass::Draw_It(bool complete)
 				int drain_height  = (DrainHeight == DesiredDrainHeight) ? DrainHeight + (_modtable[DrainBounce] * DrainDir) : DrainHeight;
 				power_height = Bound(power_height, 0, POWER_HEIGHT - 2);
 				drain_height = Bound(drain_height, 0, POWER_HEIGHT - 2);
+
+				bottom = ((175 + 48) * RESFACTOR) + 1;
 
 				/*
 				**	Draw the power output graphic on top of the power bar framework.
@@ -193,7 +217,6 @@ void PowerClass::Draw_It(bool complete)
 					power_height = (power_height*(76*RESFACTOR+1)) / (53*RESFACTOR+1);
 					drain_height = (drain_height*(76*RESFACTOR+1)) / (53*RESFACTOR+1);
 #endif
-					bottom = (175*RESFACTOR)+1;
 
 					LogicPage->Fill_Rect(RadX+(5*RESFACTOR), bottom-power_height, RadX+(5*RESFACTOR)+1, bottom, color2);
 					LogicPage->Fill_Rect(RadX+(6*RESFACTOR), bottom-power_height, RadX+(6*RESFACTOR)+1, bottom, color1);
