@@ -86,10 +86,13 @@ struct Fame {
 ScoreAnimClass *ScoreObjs[MAXSCOREOBJS];
 
 
+static int ScoreOffsetX = 0;
+static int ScoreOffsetY = 0;
+
 ScoreAnimClass::ScoreAnimClass(int x, int y, void const * data)
 {
-	XPos = x * RESFACTOR;
-	YPos = y * RESFACTOR;
+	XPos = (x * RESFACTOR) + ScoreOffsetX;
+	YPos = (y * RESFACTOR) + ScoreOffsetY;
 	Timer = 0;
 	DataPtr = data;
 }
@@ -319,6 +322,7 @@ static char const   _redpal[]={0xD0,0xD1,0xD7,0xD3,0xD9,0xD5,0xDA,0xD7,0xDB,0xD9
 static char const _yellowpal[]={0x0,0x0,0xEC,0x0,0xEB,0x0,0xEA,0x0,0xE9,0x0,0x0,0x0,0x0,0x0,0xED,0x0};
 void ScoreClass::Presentation(void)
 {
+	MacSDL_SetLegacyViewport(true);
 #ifdef WIN32
 //	if (Keyboard != NULL) return;
 #endif
@@ -889,6 +893,7 @@ void Cycle_Wait_Click(bool cycle)
 		}
 	}
 	Keyboard->Clear();
+	MacSDL_SetLegacyViewport(false);
 }
 
 void ScoreClass::Do_Nod_Buildings_Graph(void)
@@ -1737,8 +1742,13 @@ extern int CopyType;
 void Multi_Score_Presentation(void)
 {
 	char remap[16];
+	int off_x = max(0, (SeenBuff.Get_Width() - 640) / 2);
+	int off_y = max(0, (SeenBuff.Get_Height() - 400) / 2);
+	ScoreOffsetX = off_x;
+	ScoreOffsetY = off_y;
 #ifdef WIN32
 	GraphicBufferClass *pseudoseenbuff = new GraphicBufferClass(320, 200, (void*)NULL);
+	GraphicBufferClass *scalebuff = new GraphicBufferClass(640, 400, (void*)NULL);
 	PseudoSeenBuff = new GraphicBufferClass(SeenBuff.Get_Width(),SeenBuff.Get_Height(),(void*)NULL);
 #endif
 
@@ -1760,10 +1770,12 @@ void Multi_Score_Presentation(void)
 	*/
 #ifdef WIN32
 	pseudoseenbuff->Clear();
+	scalebuff->Clear();
 	Animate_Frame(anim, *pseudoseenbuff, 1);
 for(int x=0; x<256; x++) memset(&PaletteInterpolationTable[x][0],x,256);
 CopyType = 1;
-	Interpolate_2X_Scale(pseudoseenbuff , &SeenBuff , 0);
+	Interpolate_2X_Scale(pseudoseenbuff , scalebuff , 0);
+	scalebuff->Blit(SeenBuff, 0, 0, off_x, off_y, 640, 400);
 #else
 	Animate_Frame(anim, HidPage, 1);
 	HidPage.Blit(SeenPage);
@@ -1775,7 +1787,8 @@ CopyType = 1;
 #ifdef WIN32
 		Animate_Frame(anim, *pseudoseenbuff, frame++);
 		CopyType = 1;
-		Interpolate_2X_Scale(pseudoseenbuff , &SeenBuff , NULL);
+		Interpolate_2X_Scale(pseudoseenbuff , scalebuff , NULL);
+		scalebuff->Blit(SeenBuff, 0, 0, off_x, off_y, 640, 400);
 		CopyType = 0;
 #else
 		Animate_Frame(anim, SeenPage, frame++);
@@ -1786,7 +1799,9 @@ CopyType = 1;
 
 #ifdef WIN32
 	CopyType = 1;
-	Interpolate_2X_Scale(pseudoseenbuff , PseudoSeenBuff , NULL);
+	PseudoSeenBuff->Clear();
+	Interpolate_2X_Scale(pseudoseenbuff , scalebuff , NULL);
+	scalebuff->Blit(*PseudoSeenBuff, 0, 0, off_x, off_y, 640, 400);
 	CopyType = 0;
 #endif
 
@@ -1874,8 +1889,11 @@ CopyType = 1;
 	SeenPage.Clear();
 	GamePalette.Set();
 #ifdef WIN32
+	delete scalebuff;
 	delete PseudoSeenBuff;
 #endif
+	ScoreOffsetX = 0;
+	ScoreOffsetY = 0;
 	Set_Font(oldfont);
 	FontXSpacing = oldfontxspacing;
 	ControlQ = 0;
