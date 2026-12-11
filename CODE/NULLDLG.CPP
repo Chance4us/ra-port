@@ -2863,6 +2863,98 @@ static int Init_String_Compare (const void *p1, const void *p2)
  *   02/14/1995 BR : Created.
  *   01/21/97 V.Grippi added check for CS before sending scenario file                                             						  *
  *=============================================================================================*/
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
+struct SkirmishSavedOpts {
+	bool valid;
+	char handle[MPLAYER_NAME_MAX];
+	int color;
+	int house;
+	int credits;
+	int bases;
+	int tiberium;
+	int goodies;
+	int shadow_grow;
+	int capture_flag;
+	int ai_players;
+	int unit_count;
+	int build_level;
+	int difficulty;
+};
+
+static SkirmishSavedOpts Load_Skirmish_Opts(void)
+{
+	SkirmishSavedOpts opts;
+	std::memset(&opts, 0, sizeof(opts));
+	FILE *f = std::fopen("SKIRMISH_OPTS.INI", "r");
+	if (!f) return opts;
+	char line[256];
+	while (std::fgets(line, sizeof(line), f)) {
+		size_t len = std::strlen(line);
+		while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
+			line[--len] = '\0';
+		}
+		char *eq = std::strchr(line, '=');
+		if (!eq) continue;
+		*eq = '\0';
+		const char *key = line;
+		const char *val = eq + 1;
+		if (std::strcmp(key, "Handle") == 0) {
+			std::strncpy(opts.handle, val, sizeof(opts.handle) - 1);
+			opts.handle[sizeof(opts.handle) - 1] = '\0';
+			opts.valid = true;
+		} else if (std::strcmp(key, "Color") == 0) {
+			opts.color = std::atoi(val);
+		} else if (std::strcmp(key, "House") == 0) {
+			opts.house = std::atoi(val);
+		} else if (std::strcmp(key, "Credits") == 0) {
+			opts.credits = std::atoi(val);
+		} else if (std::strcmp(key, "Bases") == 0) {
+			opts.bases = std::atoi(val);
+		} else if (std::strcmp(key, "OreSpreads") == 0) {
+			opts.tiberium = std::atoi(val);
+		} else if (std::strcmp(key, "Crates") == 0) {
+			opts.goodies = std::atoi(val);
+		} else if (std::strcmp(key, "ShadowRegrows") == 0) {
+			opts.shadow_grow = std::atoi(val);
+		} else if (std::strcmp(key, "CaptureTheFlag") == 0) {
+			opts.capture_flag = std::atoi(val);
+		} else if (std::strcmp(key, "AIPlayers") == 0) {
+			opts.ai_players = std::atoi(val);
+		} else if (std::strcmp(key, "UnitCount") == 0) {
+			opts.unit_count = std::atoi(val);
+		} else if (std::strcmp(key, "BuildLevel") == 0) {
+			opts.build_level = std::atoi(val);
+		} else if (std::strcmp(key, "Difficulty") == 0) {
+			opts.difficulty = std::atoi(val);
+		}
+	}
+	std::fclose(f);
+	return opts;
+}
+
+static void Save_Skirmish_Opts(const SkirmishSavedOpts &opts)
+{
+	FILE *f = std::fopen("SKIRMISH_OPTS.INI", "w");
+	if (!f) return;
+	std::fprintf(f, "Handle=%s\n", opts.handle);
+	std::fprintf(f, "Color=%d\n", opts.color);
+	std::fprintf(f, "House=%d\n", opts.house);
+	std::fprintf(f, "Credits=%d\n", opts.credits);
+	std::fprintf(f, "Bases=%d\n", opts.bases);
+	std::fprintf(f, "OreSpreads=%d\n", opts.tiberium);
+	std::fprintf(f, "Crates=%d\n", opts.goodies);
+	std::fprintf(f, "ShadowRegrows=%d\n", opts.shadow_grow);
+	std::fprintf(f, "CaptureTheFlag=%d\n", opts.capture_flag);
+	std::fprintf(f, "AIPlayers=%d\n", opts.ai_players);
+	std::fprintf(f, "UnitCount=%d\n", opts.unit_count);
+	std::fprintf(f, "BuildLevel=%d\n", opts.build_level);
+	std::fprintf(f, "Difficulty=%d\n", opts.difficulty);
+	std::fclose(f);
+}
+
 int Com_Scenario_Dialog(bool skirmish)
 {
 	/*........................................................................
@@ -3119,13 +3211,30 @@ int Com_Scenario_Dialog(bool skirmish)
 	TextButtonClass cancelbtn(BUTTON_CANCEL, TXT_CANCEL, TPF_BUTTON, d_cancel_x, d_cancel_y, d_cancel_w, d_cancel_h);
 
 	SliderClass difficulty(BUTTON_DIFFICULTY, d_name_x, optionlist.Y + optionlist.Height + d_margin1 + d_margin1, d_dialog_w - (d_name_x-d_dialog_x)*2, 8*RESFACTOR, true);
-	// Personal default: preselect Hard difficulty for Skirmish
+	SkirmishSavedOpts saved_skirmish = skirmish ? Load_Skirmish_Opts() : SkirmishSavedOpts();
+	if (skirmish && saved_skirmish.valid) {
+		if (saved_skirmish.handle[0]) {
+			std::strncpy(Session.Handle, saved_skirmish.handle, sizeof(Session.Handle) - 1);
+			Session.Handle[sizeof(Session.Handle) - 1] = '\0';
+		}
+		Session.PrefColor = (PlayerColorType)saved_skirmish.color;
+		if (saved_skirmish.house >= HOUSE_USSR && saved_skirmish.house <= HOUSE_FRANCE) {
+			Session.House = (HousesType)saved_skirmish.house;
+		}
+	}
+	// Default to Hard on first run; restore saved Difficulty afterwards
 	if (Rule.IsFineDifficulty) {
 		difficulty.Set_Maximum(5);
-		difficulty.Set_Value(4);
+		int dval = (skirmish && saved_skirmish.valid) ? saved_skirmish.difficulty : 4;
+		if (dval < 0) dval = 0;
+		if (dval > 4) dval = 4;
+		difficulty.Set_Value(dval);
 	} else {
 		difficulty.Set_Maximum(3);
-		difficulty.Set_Value(2);
+		int dval = (skirmish && saved_skirmish.valid) ? saved_skirmish.difficulty : 2;
+		if (dval < 0) dval = 0;
+		if (dval > 2) dval = 2;
+		difficulty.Set_Value(dval);
 	}
 
 	/*
@@ -3197,12 +3306,25 @@ int Com_Scenario_Dialog(bool skirmish)
 	........................................................................*/
 	Session.LoadGame = false;
 	Special.IsCaptureTheFlag = Rule.IsMPCaptureTheFlag;
-	if (first_time) {
+	if (skirmish && saved_skirmish.valid) {
+		Session.Options.Credits = saved_skirmish.credits;
+		Session.Options.Bases = saved_skirmish.bases;
+		Session.Options.Tiberium = saved_skirmish.tiberium;
+		Session.Options.Goodies = saved_skirmish.goodies;
+		Session.Options.AIPlayers = saved_skirmish.ai_players;
+		Special.IsShadowGrow = saved_skirmish.shadow_grow;
+		Special.IsCaptureTheFlag = saved_skirmish.capture_flag;
+		Session.Options.UnitCount = saved_skirmish.unit_count;
+		if (saved_skirmish.build_level >= 1 && saved_skirmish.build_level <= MPLAYER_BUILD_LEVEL_MAX) {
+			BuildLevel = saved_skirmish.build_level;
+		}
+		first_time = false;
+	} else if (first_time) {
 		Session.Options.Credits = Rule.MPDefaultMoney;	// init credits & credit buffer
 		Session.Options.Bases = Rule.IsMPBasesOn;			// init scenario parameters
 		Session.Options.Tiberium = Rule.IsMPTiberiumGrow;
 		Session.Options.Goodies = Rule.IsMPCrates;
-		// Personal defaults: 7 AI players and 12 starting units in Skirmish
+		// Personal defaults on first run: 7 AI players and 12 starting units in Skirmish
 		Session.Options.AIPlayers = skirmish ? 7 : 0;
 		Special.IsShadowGrow = Rule.IsMPShadowGrow;
 		Session.Options.UnitCount = skirmish ? 12 : ((SessionClass::CountMax[Session.Options.Bases] + SessionClass::CountMin[Session.Options.Bases]) / 2);
@@ -4338,9 +4460,27 @@ oh_dear_its_a_label:
 		Session.Players.Add (who);
 
 		/*
-		**	Fetch the difficulty setting when in skirmish mode.
+		**	Fetch the difficulty setting when in skirmish mode and persist all skirmish settings.
 		*/
 		if (skirmish) {
+			Session.PrefColor = Session.ColorIdx;
+			SkirmishSavedOpts out_opts;
+			std::memset(&out_opts, 0, sizeof(out_opts));
+			out_opts.valid = true;
+			std::strncpy(out_opts.handle, Session.Handle, sizeof(out_opts.handle) - 1);
+			out_opts.color = (int)Session.ColorIdx;
+			out_opts.house = (int)Session.House;
+			out_opts.credits = Session.Options.Credits;
+			out_opts.bases = Session.Options.Bases;
+			out_opts.tiberium = Session.Options.Tiberium;
+			out_opts.goodies = Session.Options.Goodies;
+			out_opts.shadow_grow = Special.IsShadowGrow;
+			out_opts.capture_flag = Special.IsCaptureTheFlag;
+			out_opts.ai_players = Session.Options.AIPlayers;
+			out_opts.unit_count = Session.Options.UnitCount;
+			out_opts.build_level = BuildLevel;
+			out_opts.difficulty = difficulty.Get_Value();
+			Save_Skirmish_Opts(out_opts);
 			int diff = difficulty.Get_Value() * (Rule.IsFineDifficulty ? 1 : 2);
 			switch (diff) {
 				case 0:
