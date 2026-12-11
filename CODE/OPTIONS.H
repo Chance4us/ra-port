@@ -69,6 +69,7 @@ class OptionsClass {
 		unsigned IsPaletteScroll:1;// Allow palette scrolling?
 		bool SkipIntro;
 		bool Classic108AI;
+		int MapLanguage;
 
 		/*
 		**	These are the hotkeys used for keyboard control.

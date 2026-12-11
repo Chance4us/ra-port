@@ -429,8 +429,7 @@ char const *EngMisStr[] = {
 };
 #endif
 
-#ifdef GERMAN
-char const *EngMisStr[] = {
+char const *GerMisStr[] = {
 
 	"A Path Beyond (Lg)",					"Weg ins Jenseits (Gr)",
 	"Central Conflict (Lg)",				"Der zentrale Konflikt (Gr)",
@@ -665,12 +664,12 @@ char const *EngMisStr[] = {
 	"Water Werks (Mega 8 players)",					 "Wasserwerk (sehr gross, 8 Spieler)",
 	"Warlord's Lake (Sm 4 players)",					 "Der See des Kriegsgottes (klein, 4 Spieler)",
 	"Zama (Sm 4 players)",								 "Zama (klein, 4 Spieler)",
-//#endif
         NULL
 };
+#ifdef GERMAN
+char const **EngMisStr = GerMisStr;
 #endif
-#ifdef FRENCH
-char const *EngMisStr[] = {
+char const *FreMisStr[] = {
 
 	"A Path Beyond (Lg)",					"Le Passage (Max)",
 	"Central Conflict (Lg)",				"Conflit Central (Max)",
@@ -904,9 +903,10 @@ char const *EngMisStr[] = {
 	"Water Werks (Mega 8 players)",					 "Jeux d'eau (XL 8 joueurs)",
 	"Warlord's Lake (Sm 4 players)",					 "Le lac du guerrier (Min. 4 joueurs)",
 	"Zama (Sm 4 players)",								 "Zama (Min. 4 joueurs)",
-//#endif
 	NULL
 };
+#ifdef FRENCH
+char const **EngMisStr = FreMisStr;
 #endif
 
 

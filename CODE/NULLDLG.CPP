@@ -37,6 +37,8 @@ extern bool Is_Mission_Aftermath( char* file_name );
 
 //extern char const *ForMisStr[];
 extern char const *EngMisStr[];
+extern char const *GerMisStr[];
+extern char const *FreMisStr[];
 
 
 //
@@ -3400,19 +3402,26 @@ int Com_Scenario_Dialog(bool skirmish)
 	Init scenario description list box
 	........................................................................*/
 	for (i = 0; i < Session.Scenarios.Count(); i++) {
+		const char *orig_desc = Session.Scenarios[i]->Description();
+		const char *disp_desc = orig_desc;
+		if (Options.MapLanguage == 1 || Options.MapLanguage == 2) {
+			char const **lang_tbl = (Options.MapLanguage == 1) ? GerMisStr : FreMisStr;
+			for (int k = 0; lang_tbl[k] != NULL && lang_tbl[k+1] != NULL; k += 2) {
+				if (!strcmp(orig_desc, lang_tbl[k])) {
+					disp_desc = lang_tbl[k+1];
+					break;
+				}
+			}
+		}
 		int j;
 		for (j = 0; EngMisStr[j] != NULL;  j++) {
-			if (!strcmp(Session.Scenarios[i]->Description(), EngMisStr[j])) {
+			if (!strcmp(orig_desc, EngMisStr[j])) {
 #ifdef FIXIT_CSII	//	ajw Added Aftermath installed checks (before, it was assumed).
 			//	Add mission if it's available to us.
 			if( !( ( Is_Mission_Counterstrike((char *)(Session.Scenarios[i]->Get_Filename())) && !Is_Counterstrike_Installed() ) ||
 					( Is_Mission_Aftermath((char *)(Session.Scenarios[i]->Get_Filename())) && !Is_Aftermath_Installed() ) ) )
 #endif
-#if defined(GERMAN) || defined(FRENCH)
-				scenariolist.Add_Item(EngMisStr[j+1]);
-#else
-				scenariolist.Add_Item(EngMisStr[j]);
-#endif
+				scenariolist.Add_Item(disp_desc);
 				break;
 			}
 		}
@@ -3423,7 +3432,7 @@ int Com_Scenario_Dialog(bool skirmish)
 				!( ( Is_Mission_Counterstrike((char *)(Session.Scenarios[i]->Get_Filename())) && !Is_Counterstrike_Installed() ) ||
 					( Is_Mission_Aftermath((char *)(Session.Scenarios[i]->Get_Filename())) && !Is_Aftermath_Installed() ) ) )
 #endif
-			scenariolist.Add_Item(Session.Scenarios[i]->Description());
+			scenariolist.Add_Item(disp_desc);
 		}
 	}
 
