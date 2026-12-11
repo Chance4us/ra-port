@@ -1380,6 +1380,10 @@ bool Select_Game(bool fade)
 
 #ifdef FIXIT_CSII	//	checked - ajw 9/28/98
 	switch(Session.Type) {
+		case GAME_SKIRMISH:
+			bAftermathMultiplayer = Options.AftermathUnits;
+			NewUnitsEnabled = Options.AftermathUnits;
+			break;
 		case GAME_MODEM:
 		case GAME_NULL_MODEM:
 		case GAME_IPX:
@@ -2951,6 +2955,22 @@ static void Init_Bootstrap_Mixfiles(void)
 		CCFileClass::Set_Search_Drives(mac_cd_paths);
 	}
 
+	{
+		const char *gen_mixes[] = {"CS_GENERAL.MIX", "AM_GENERAL.MIX", NULL};
+		for (int gm = 0; gen_mixes[gm] != NULL; ++gm) {
+			CCFileClass gmf(gen_mixes[gm]);
+			if (gmf.Is_Available()) {
+				new MFCD(gen_mixes[gm], &FastKey);
+			}
+		}
+	}
+
+	if (!CCFileClass::Is_There_Search_Drives()) {
+		char mac_cd_paths[] = "?:\\";
+		CCFileClass::Set_CD_Drive(2);
+		CCFileClass::Set_Search_Drives(mac_cd_paths);
+	}
+
 #ifdef WOLAPI_INTEGRATION
 	CCFileClass fileWolapiMix( "WOLAPI.MIX" );
 	if( fileWolapiMix.Is_Available() )
@@ -3093,6 +3113,24 @@ static void Init_Secondary_Mixfiles(void)
 	*/
 	ScoresPresent = true;
 	ScoreMix = new MFCD("SCORES.MIX", &FastKey);
+
+	const char *extra_mixes[] = {
+		"AM_SCORES.MIX",
+		"CS_SCORES.MIX",
+		"MOVIES-TLF.MIX",
+		"SCORES-EXTRA.MIX",
+		"BARREN.MIX",
+		"CAVE.MIX",
+		"DESERT.MIX",
+		"JUNGLE.MIX",
+		NULL
+	};
+	for (int em = 0; extra_mixes[em] != NULL; ++em) {
+		CCFileClass em_file(extra_mixes[em]);
+		if (em_file.Is_Available()) {
+			new MFCD(extra_mixes[em], &FastKey);
+		}
+	}
 	ThemeClass::Scan();
 
 	/*

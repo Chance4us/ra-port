@@ -4304,6 +4304,12 @@ typedef enum {
 
 bool Force_CD_Available( int cd_desired )				//	ajw
 {
+	if (cd_desired == -2 || cd_desired == 0 || cd_desired == 1 ||
+	    (cd_desired == 2 && Is_Counterstrike_Installed()) ||
+	    (cd_desired == 3 && Is_Aftermath_Installed()) ||
+	    cd_desired == 4) {
+		return true;
+	}
 	static int _last = -1;
 	static void *font;
 #ifdef FRENCH
@@ -5433,61 +5439,15 @@ const char* Game_Registry_Key()
  *=============================================================================================*/
 bool Is_Counterstrike_Installed (void)
 {
-	//	ajw 9/29/98
-	static bool	bAlreadyChecked = false;
-	static bool bInstalled = false;
-
-	if( !bAlreadyChecked )
-	{
-		HKEY hKey;
-		if( RegOpenKeyEx( HKEY_LOCAL_MACHINE, Game_Registry_Key(), 0, KEY_READ, &hKey ) != ERROR_SUCCESS )
-			return false;
-		DWORD dwValue;
-		DWORD dwBufSize = sizeof( DWORD );
-		if( RegQueryValueEx( hKey, "CStrikeInstalled", 0, NULL, (LPBYTE)&dwValue, &dwBufSize ) != ERROR_SUCCESS )
-			bInstalled = false;
-		else
-			bInstalled = (bool)dwValue;			//	(Presumably true, if it's there...)
-
-		RegCloseKey( hKey );
-		bAlreadyChecked = true;
-	}
-	return bInstalled;
-
-//	RawFileClass file("EXPAND.MIX");
-//	return(file.Is_Available());
+	CCFileClass f("EXPAND.MIX");
+	return f.Is_Available();
 }
 
-#ifdef FIXIT_CSII	//	checked - ajw 9/28/98
-/***********************************************************************************************
- *=============================================================================================*/
 bool Is_Aftermath_Installed (void)
 {
-	//	ajw 9/29/98
-	static bool	bAlreadyChecked = false;
-	static bool bInstalled = false;
-
-	if( !bAlreadyChecked )
-	{
-		HKEY hKey;
-		if( RegOpenKeyEx( HKEY_LOCAL_MACHINE, Game_Registry_Key(), 0, KEY_READ, &hKey ) != ERROR_SUCCESS )
-			return false;
-		DWORD dwValue;
-		DWORD dwBufSize = sizeof( DWORD );
-		if( RegQueryValueEx( hKey, "AftermathInstalled", 0, NULL, (LPBYTE)&dwValue, &dwBufSize ) != ERROR_SUCCESS )
-			bInstalled = false;
-		else
-			bInstalled = (bool)dwValue;			//	(Presumably true, if it's there...)
-
-		RegCloseKey( hKey );
-		bAlreadyChecked = true;
-	}
-	return bInstalled;
-
-//	RawFileClass file("EXPAND2.MIX");
-//	return(file.Is_Available());
+	CCFileClass f("EXPAND2.MIX");
+	return f.Is_Available();
 }
-#endif
 
 #ifdef FIXIT_CSII	//	checked - ajw 9/28/98
 void Enable_Secret_Units(void)

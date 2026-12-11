@@ -280,6 +280,7 @@ ArmorType Armor_From_Name(char const * name)
  *=============================================================================================*/
 ThreatType WeaponTypeClass::Allowed_Threats(void) const
 {
+	if (this == NULL) return(THREAT_NORMAL);
 	ThreatType threat = THREAT_NORMAL;
 	if (Bullet->IsAntiAircraft) {
 		threat = threat | THREAT_AIR;

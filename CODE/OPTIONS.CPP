@@ -58,6 +58,7 @@ OptionsClass::OptionsClass(void) :
 	SkipIntro(false),
 	Classic108AI(false),
 	MapLanguage(0),
+	AftermathUnits(true),
 
 	KeyForceMove1(KN_LALT),
 	KeyForceMove2(KN_RALT),
@@ -523,23 +524,23 @@ void OptionsClass::Adjust_Palette(PaletteClass const & oldpal, PaletteClass & ne
  *   07/30/1996 JLB : Handles hotkeys.                                                         *
  *=============================================================================================*/
 #include <cstdio>
-static void Save_Custom_Options(bool skip_intro, bool classic_ai, unsigned int game_speed, unsigned int scroll_rate, int map_lang)
+static void Save_Custom_Options(bool skip_intro, bool classic_ai, unsigned int game_speed, unsigned int scroll_rate, int map_lang, bool am_units)
 {
 	FILE *f = std::fopen("CUSTOM_OPTS.INI", "w");
 	if (f) {
-		std::fprintf(f, "SkipIntro=%d\nClassic108AI=%d\nGameSpeed=%u\nScrollRate=%u\nMapLanguage=%d\n",
-			skip_intro ? 1 : 0, classic_ai ? 1 : 0, game_speed, scroll_rate, map_lang);
+		std::fprintf(f, "SkipIntro=%d\nClassic108AI=%d\nGameSpeed=%u\nScrollRate=%u\nMapLanguage=%d\nAftermathUnits=%d\n",
+			skip_intro ? 1 : 0, classic_ai ? 1 : 0, game_speed, scroll_rate, map_lang, am_units ? 1 : 0);
 		std::fclose(f);
 	}
 }
 
-static void Load_Custom_Options(bool &skip_intro, bool &classic_ai, unsigned int &game_speed, int &scroll_rate, int &map_lang)
+static void Load_Custom_Options(bool &skip_intro, bool &classic_ai, unsigned int &game_speed, int &scroll_rate, int &map_lang, bool &am_units)
 {
 	FILE *f = std::fopen("CUSTOM_OPTS.INI", "r");
 	if (f) {
-		int s_val = 0, a_val = 0, ml_val = map_lang;
+		int s_val = 0, a_val = 0, ml_val = map_lang, am_val = am_units ? 1 : 0;
 		unsigned int gs_val = game_speed, sr_val = scroll_rate;
-		int n = std::fscanf(f, "SkipIntro=%d\nClassic108AI=%d\nGameSpeed=%u\nScrollRate=%u\nMapLanguage=%d\n", &s_val, &a_val, &gs_val, &sr_val, &ml_val);
+		int n = std::fscanf(f, "SkipIntro=%d\nClassic108AI=%d\nGameSpeed=%u\nScrollRate=%u\nMapLanguage=%d\nAftermathUnits=%d\n", &s_val, &a_val, &gs_val, &sr_val, &ml_val, &am_val);
 		if (n >= 2) {
 			skip_intro = (s_val != 0);
 			classic_ai = (a_val != 0);
@@ -547,6 +548,7 @@ static void Load_Custom_Options(bool &skip_intro, bool &classic_ai, unsigned int
 		if (n >= 3) game_speed = gs_val;
 		if (n >= 4) scroll_rate = sr_val;
 		if (n >= 5 && ml_val >= 0 && ml_val <= 2) map_lang = ml_val;
+		if (n >= 6) am_units = (am_val != 0);
 		std::fclose(f);
 	}
 }
@@ -580,7 +582,7 @@ void OptionsClass::Load_Settings(void)
 	Set_Shuffle(ini.Get_Bool(OPTIONS, "IsScoreShuffle", IsScoreShuffle));
 	SlowPalette = ini.Get_Bool(OPTIONS, "SlowPalette", SlowPalette);
 	IsPaletteScroll = ini.Get_Bool(OPTIONS, "PaletteScroll", IsPaletteScroll);
-	Load_Custom_Options(SkipIntro, Classic108AI, GameSpeed, ScrollRate, MapLanguage);
+	Load_Custom_Options(SkipIntro, Classic108AI, GameSpeed, ScrollRate, MapLanguage, AftermathUnits);
 
 	KeyForceMove1 = (KeyNumType)ini.Get_Int(HotkeyName, "KeyForceMove1", KeyForceMove1);
 	KeyForceMove2 = (KeyNumType)ini.Get_Int(HotkeyName, "KeyForceMove2", KeyForceMove2);
@@ -799,7 +801,7 @@ void OptionsClass::Save_Settings (void)
 	**	Write the INI data out to a file.
 	*/
 	ini.Save(file);
-	Save_Custom_Options(SkipIntro, Classic108AI, GameSpeed, ScrollRate, MapLanguage);
+	Save_Custom_Options(SkipIntro, Classic108AI, GameSpeed, ScrollRate, MapLanguage, AftermathUnits);
 }
 
 

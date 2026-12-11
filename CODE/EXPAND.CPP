@@ -127,8 +127,7 @@ const char* TestNames2[] = {
 	NULL
 };
 
-#ifdef GERMAN
-const char* XlatNames[] = {
+const char* XlatNames_DE[] = {
 	"Zusammenstoss",
 	"Unter Tage",
 	"Kontrollierte Verbrennung",
@@ -170,10 +169,8 @@ const char* XlatNames[] = {
 	NULL
 };
 
-#endif
 
-#ifdef FRENCH
-const char* XlatNames[] = {
+const char* XlatNames_FR[] = {
 	"Gaz Sarin 1: Ravitaillement Fatal",
 	"Gaz Sarin 2: En Sous-sol",
 	"Gaz Sarin 3: Attaque Chirurgicale",
@@ -216,7 +213,6 @@ const char* XlatNames[] = {
 	NULL,
 };
 
-#endif
 
 
 
@@ -243,6 +239,22 @@ const char* XlatNames[] = {
 	#define	OPTION_X			((640 - OPTION_WIDTH) / 2)
 	#define	OPTION_Y			(400 - OPTION_HEIGHT) / 2
 #endif
+
+static void Normalize_Expansion_Umlauts(char *str)
+{
+	for (unsigned char *p = (unsigned char *)str; *p; ++p) {
+		switch (*p) {
+			case 0xE4: *p = 0x84; break; // ä
+			case 0xF6: *p = 0x94; break; // ö
+			case 0xFC: *p = 0x81; break; // ü
+			case 0xC4: *p = 0x8E; break; // Ä
+			case 0xD6: *p = 0x99; break; // Ö
+			case 0xDC: *p = 0x9A; break; // Ü
+			case 0xDF: *p = 0xE1; break; // ß
+			default: break;
+		}
+	}
+}
 
 struct EObjectClass
 {
@@ -413,11 +425,14 @@ bool Expansion_Dialog(void)
 			sbuffer[2000+1] = '\n';
 			sbuffer[2000+2] = '\0';
 			WWGetPrivateProfileString("Basic", "Name", "x", buffer, sizeof(buffer), sbuffer);
-#if defined(GERMAN) || defined(FRENCH)
-			strcpy(obj->Name, XlatNames[index - ARRAYOFFSET]);
-#else
-			strcpy(obj->Name, buffer);
-#endif
+			if (Options.MapLanguage == 0) {
+				strcpy(obj->Name, XlatNames_DE[index - ARRAYOFFSET]);
+			} else if (Options.MapLanguage == 2) {
+				strcpy(obj->Name, XlatNames_FR[index - ARRAYOFFSET]);
+			} else {
+				strcpy(obj->Name, buffer);
+			}
+			Normalize_Expansion_Umlauts(obj->Name);
 //			strcpy(obj->Name, buffer);
 			strcpy(obj->FullName, buffer2);
 			obj->House = HOUSE_GOOD;
@@ -432,11 +447,14 @@ bool Expansion_Dialog(void)
 		        sbuffer[2000+1] = '\n';
 			sbuffer[2000+2] = '\0';
 			WWGetPrivateProfileString("Basic", "Name", "x", buffer, sizeof(buffer), sbuffer);
-#if defined(GERMAN) || defined(FRENCH)
-			strcpy(obj->Name, XlatNames[index - ARRAYOFFSET]);
-#else
-			strcpy(obj->Name, buffer);
-#endif
+			if (Options.MapLanguage == 0) {
+				strcpy(obj->Name, XlatNames_DE[index - ARRAYOFFSET]);
+			} else if (Options.MapLanguage == 2) {
+				strcpy(obj->Name, XlatNames_FR[index - ARRAYOFFSET]);
+			} else {
+				strcpy(obj->Name, buffer);
+			}
+			Normalize_Expansion_Umlauts(obj->Name);
 //		     	strcpy(obj->Name, buffer);
 			strcpy(obj->FullName, buffer2);
 			obj->House = HOUSE_BAD;

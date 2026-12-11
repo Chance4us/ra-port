@@ -549,3 +549,5 @@ assert(1);//BG
 }
 
 template class MixFileClass<CCFileClass>;
+
+template class MixFileClass<RawFileClass>;

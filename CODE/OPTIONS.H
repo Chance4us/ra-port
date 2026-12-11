@@ -70,6 +70,7 @@ class OptionsClass {
 		bool SkipIntro;
 		bool Classic108AI;
 		int MapLanguage;
+		bool AftermathUnits;
 
 		/*
 		**	These are the hotkeys used for keyboard control.

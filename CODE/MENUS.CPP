@@ -437,7 +437,7 @@ int Do_Menu(char const ** strings, bool )
 static void Main_Menu_Options_Dialog(void)
 {
 	int d_dialog_w = 240 * RESFACTOR;
-	int d_dialog_h = 140 * RESFACTOR;
+	int d_dialog_h = 158 * RESFACTOR;
 	int d_dialog_x = (SeenBuff.Get_Width() - d_dialog_w) / 2;
 	int d_dialog_y = (SeenBuff.Get_Height() - d_dialog_h) / 2;
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);
@@ -449,20 +449,24 @@ static void Main_Menu_Options_Dialog(void)
 	int btn2_y = btn1_y + (17 * RESFACTOR);
 	int btn3_y = btn2_y + (17 * RESFACTOR);
 	int btn4_y = btn3_y + (17 * RESFACTOR);
+	int btn5_y = btn4_y + (17 * RESFACTOR);
 
 	char skip_label[64];
 	char ai108_label[64];
 	char de_label[64];
 	char fr_label[64];
+	char am_label[64];
 	strcpy(skip_label, Options.SkipIntro ? "[X] Skip Intro" : "[  ] Skip Intro");
 	strcpy(ai108_label, Options.Classic108AI ? "[X] Original 1.08 AI" : "[  ] Original 1.08 AI");
 	strcpy(de_label, Options.MapLanguage == 1 ? "[X] Deutsch (Karten)" : "[  ] Deutsch (Karten)");
 	strcpy(fr_label, Options.MapLanguage == 2 ? "[X] Francais (Cartes)" : "[  ] Francais (Cartes)");
+	strcpy(am_label, Options.AftermathUnits ? "[X] Aftermath Einheiten" : "[  ] Aftermath Einheiten");
 
 	TextButtonClass skip_btn(101, skip_label, TPF_BUTTON, btn_x, btn1_y, btn_w, btn_h);
 	TextButtonClass ai108_btn(102, ai108_label, TPF_BUTTON, btn_x, btn2_y, btn_w, btn_h);
 	TextButtonClass de_btn(104, de_label, TPF_BUTTON, btn_x, btn3_y, btn_w, btn_h);
 	TextButtonClass fr_btn(105, fr_label, TPF_BUTTON, btn_x, btn4_y, btn_w, btn_h);
+	TextButtonClass am_btn(106, am_label, TPF_BUTTON, btn_x, btn5_y, btn_w, btn_h);
 
 	int d_ok_w = 48 * RESFACTOR;
 	int d_ok_h = 10 * RESFACTOR;
@@ -472,6 +476,7 @@ static void Main_Menu_Options_Dialog(void)
 	ai108_btn.Add_Tail(*commands);
 	de_btn.Add_Tail(*commands);
 	fr_btn.Add_Tail(*commands);
+	am_btn.Add_Tail(*commands);
 	ok_btn.Add_Tail(*commands);
 
 	bool display = true;
@@ -483,6 +488,7 @@ static void Main_Menu_Options_Dialog(void)
 			strcpy(ai108_label, Options.Classic108AI ? "[X] Original 1.08 AI" : "[  ] Original 1.08 AI");
 			strcpy(de_label, Options.MapLanguage == 1 ? "[X] Deutsch (Karten)" : "[  ] Deutsch (Karten)");
 			strcpy(fr_label, Options.MapLanguage == 2 ? "[X] Francais (Cartes)" : "[  ] Francais (Cartes)");
+	strcpy(am_label, Options.AftermathUnits ? "[X] Aftermath Einheiten" : "[  ] Aftermath Einheiten");
 			Hide_Mouse();
 			Set_Logic_Page(HidPage);
 			Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
@@ -509,6 +515,10 @@ static void Main_Menu_Options_Dialog(void)
 			display = true;
 		} else if (input == (105 | KN_BUTTON)) {
 			Options.MapLanguage = (Options.MapLanguage == 2) ? 0 : 2;
+			Options.Save_Settings();
+			display = true;
+		} else if (input == (106 | KN_BUTTON)) {
+			Options.AftermathUnits = !Options.AftermathUnits;
 			Options.Save_Settings();
 			display = true;
 		} else if (input == (103 | KN_BUTTON) || input == KN_RETURN || input == KN_ESC) {

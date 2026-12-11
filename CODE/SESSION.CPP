@@ -1237,7 +1237,15 @@ void SessionClass::Read_Scenario_Descriptions (void)
 	/*
 	**	Fetch the main multiplayer scenario packet data.
 	*/
-	CCFileClass file("MISSIONS.PKT");
+	const char *pkt_name = "BASE_MISSIONS.PKT";
+	if (::Options.MapLanguage == 0 && CCFileClass("MISSIONS_DE.PKT").Is_Available()) {
+		pkt_name = "MISSIONS_DE.PKT";
+	} else if (::Options.MapLanguage == 2 && CCFileClass("MISSIONS_FR.PKT").Is_Available()) {
+		pkt_name = "MISSIONS_FR.PKT";
+	} else if (!CCFileClass("BASE_MISSIONS.PKT").Is_Available()) {
+		pkt_name = "MISSIONS.PKT";
+	}
+	CCFileClass file(pkt_name);
 	if (file.Is_Available()) {
 		INIClass ini;
 		ini.Load(file);
@@ -1321,6 +1329,7 @@ void SessionClass::Read_Scenario_Descriptions (void)
 
 		if (FindNextFile(handle, &block) == 0) break;
 	}
+	int base_map_count = Scenarios.Count();
 
 
   #ifdef FIXIT_CSII		//	checked - ajw
@@ -1344,6 +1353,11 @@ void SessionClass::Read_Scenario_Descriptions (void)
 //debugprint( "Found %i missions in cstrike.pkt\n", count );
 			for (int index = 0; index < count; index++) {
 				char const * fname = ini.Get_Entry("Missions", index);
+				bool already = false;
+				for (int s_i = 0; s_i < Scenarios.Count(); s_i++) {
+					if (stricmp(Scenarios[s_i]->Get_Filename(), fname) == 0) { already = true; break; }
+				}
+				if (already) continue;
 				char buffer[128];
 				ini.Get_String("Missions", fname, "", buffer, sizeof(buffer));
 #ifdef FIXIT_VERSION_3
@@ -1383,6 +1397,11 @@ void SessionClass::Read_Scenario_Descriptions (void)
 //debugprint( "Found %i missions in aftmath.pkt\n", count );
 			for (int index = 0; index < count; index++) {
 				char const * fname = ini.Get_Entry("Missions", index);
+				bool already = false;
+				for (int s_i = 0; s_i < Scenarios.Count(); s_i++) {
+					if (stricmp(Scenarios[s_i]->Get_Filename(), fname) == 0) { already = true; break; }
+				}
+				if (already) continue;
 				char buffer[128];
 				ini.Get_String("Missions", fname, "", buffer, sizeof(buffer));
 				Scenarios.Add(new MultiMission(fname, buffer, NULL, true,
@@ -1416,6 +1435,26 @@ void SessionClass::Read_Scenario_Descriptions (void)
 		}
 
 		if (FindNextFile(handle, &block) == 0) break;
+	}
+
+	// Sortiere Standardkarten A-Z oben und Zusatzkarten A-Z darunter
+	for (int i = 0; i < base_map_count - 1; i++) {
+		for (int j = i + 1; j < base_map_count; j++) {
+			if (stricmp(Scenarios[i]->Description(), Scenarios[j]->Description()) > 0) {
+				MultiMission * tmp = Scenarios[i];
+				Scenarios[i] = Scenarios[j];
+				Scenarios[j] = tmp;
+			}
+		}
+	}
+	for (int i = base_map_count; i < Scenarios.Count() - 1; i++) {
+		for (int j = i + 1; j < Scenarios.Count(); j++) {
+			if (stricmp(Scenarios[i]->Description(), Scenarios[j]->Description()) > 0) {
+				MultiMission * tmp = Scenarios[i];
+				Scenarios[i] = Scenarios[j];
+				Scenarios[j] = tmp;
+			}
+		}
 	}
 
 #else	//WIN32

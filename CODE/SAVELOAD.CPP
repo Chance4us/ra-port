@@ -902,7 +902,7 @@ bool Load_Game(int id)
 				readini = false;
 				break;
 			case GAME_SKIRMISH:
-				readini = Is_Aftermath_Installed();
+				readini = Is_Aftermath_Installed() && Options.AftermathUnits;
 				break;
 			default:
 #ifdef FIXIT_VERSION_3

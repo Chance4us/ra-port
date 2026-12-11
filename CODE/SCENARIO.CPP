@@ -375,6 +375,8 @@ bool Read_Scenario(char * name)
 				break;
 			case GAME_SKIRMISH:
 #ifdef FIXIT_VERSION_3
+				bAftermathMultiplayer = Options.AftermathUnits;
+				NewUnitsEnabled = Options.AftermathUnits;
 				readini = bAftermathMultiplayer;
 #endif
 				break;
@@ -401,7 +403,7 @@ bool Read_Scenario(char * name)
 		  	*/
 #ifdef FIXIT_VERSION_3
 			int cd_index = Get_CD_Index(CCFileClass::Get_CD_Drive(), 1*60);
-			if( !( Using_DVD() && cd_index == 5 ) && cd_index != 3 ) {
+			if( !Is_Aftermath_Installed() && !( Using_DVD() && cd_index == 5 ) && cd_index != 3 ) {
 #else
 			if(Get_CD_Index(CCFileClass::Get_CD_Drive(), 1*60) != 3) {
 #endif
@@ -1992,10 +1994,10 @@ bool Read_Scenario_INI(char * fname, bool )
 				** then we need the counterstrike CD (2)
 				*/
      			if (Scen.Scenario >= 20 || Scen.ScenarioName[2] == 'A') {
-					RequiredCD = 2;
+					RequiredCD = Is_Counterstrike_Installed() ? -2 : 2;
 #ifdef FIXIT_CSII	//	checked - ajw 9/28/98
      				if (Scen.Scenario >= 36 && Scen.ScenarioName[2] != 'A') {
-						RequiredCD = 3;
+						RequiredCD = Is_Aftermath_Installed() ? -2 : 3;
 #ifdef BOGUSCD
 	RequiredCD = -1;
 #endif
@@ -2302,7 +2304,12 @@ bool Read_Scenario_INI(char * fname, bool )
 	**	the mission.ini file.  VG 10/17/96
 	*/
 	INIClass mini;
-	mini.Load(CCFileClass("MISSION.INI"));
+	CCFileClass mger("MISSION.GER");
+	if (Options.MapLanguage == 0 && mger.Is_Available()) {
+		mini.Load(mger);
+	} else {
+		mini.Load(CCFileClass("MISSION.INI"));
+	}
 	mini.Get_TextBlock(fname, Scen.BriefingText, sizeof(Scen.BriefingText));
 
 	/*
@@ -2375,7 +2382,11 @@ bool Read_Scenario_INI(char * fname, bool )
 	if( Is_Aftermath_Installed() )
 	{
 		if (Session.Type == GAME_SKIRMISH) {
-			bAftermathMultiplayer = NewUnitsEnabled = true;
+			bAftermathMultiplayer = NewUnitsEnabled = Options.AftermathUnits;
+			if (NewUnitsEnabled) {
+				UnitTypeClass::As_Reference(UNIT_TESLATANK).Prerequisite = STRUCTF_WEAP | STRUCTF_RADAR;
+				InfantryTypeClass::As_Reference(INFANTRY_SHOCK).Prerequisite = STRUCTF_BARRACKS | STRUCTF_RADAR;
+			}
 		}
 	}	
 #endif
