@@ -1108,6 +1108,8 @@ int MacSDL_ConsumeMobilePointerDrag(int *x, int *y)
 #endif
 }
 
+static Uint32 MacLastPresentTicks = 0;
+static bool MacDeferredPresent = false;
 void MacSDL_Present8(unsigned char const *pixels, int width, int height, int pitch)
 {
 	if (!pixels || width <= 0 || height <= 0) {
@@ -1148,6 +1150,21 @@ void MacSDL_Present8(unsigned char const *pixels, int width, int height, int pit
 		MacFrame = new_frame;
 		MacFramePixels = needed;
 	}
+
+	Uint32 now_ticks = SDL_GetTicks();
+	if ((now_ticks - MacLastPresentTicks) < 16) {
+		MacBatchedPixels.resize((size_t)width * height);
+		for (int y = 0; y < height; ++y) {
+			memcpy(&MacBatchedPixels[(size_t)y * width], pixels + y * pitch, width);
+		}
+		MacBatchedWidth = width;
+		MacBatchedHeight = height;
+		MacDeferredPresent = true;
+		MacPresenting = false;
+		return;
+	}
+	MacDeferredPresent = false;
+	MacLastPresentTicks = now_ticks;
 
 	bool title_background = MacLegacyViewport && MacTitleBackground &&
 		MacTitleWidth == width && MacTitleHeight == height;
@@ -1205,6 +1222,10 @@ void MacSDL_Present8(unsigned char const *pixels, int width, int height, int pit
 
 extern "C" BOOL MacWin_PeekMessage(MSG *msg, HWND, UINT, UINT, UINT remove)
 {
+	if (MacDeferredPresent && !MacPresenting && !MacBatchedPixels.empty() &&
+	    (SDL_GetTicks() - MacLastPresentTicks) >= 16) {
+		MacSDL_Present8(&MacBatchedPixels[0], MacBatchedWidth, MacBatchedHeight, MacBatchedWidth);
+	}
 	mac_sdl_pump_events(true);
 	return mac_pop_message(msg, (remove & PM_REMOVE) != 0);
 }
