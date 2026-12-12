@@ -1042,6 +1042,7 @@ bool DriveClass::Start_Of_Move(void)
 		Mark(MARK_UP);
 		MoveType cando = Can_Enter_Cell(destcell, facing);
 		Mark(MARK_DOWN);
+		if (!IsActive) return(false);
 
 		if (cando != MOVE_OK) {
 
@@ -1134,6 +1135,7 @@ bool DriveClass::Start_Of_Move(void)
 		} else {
 
 			Overrun_Square(Coord_Cell(dest), true);
+			if (!IsActive) return(false);
 
 			/*
 			**	Determine which track to use (based on recorded path).
@@ -1158,7 +1160,9 @@ bool DriveClass::Start_Of_Move(void)
 					**	If the middle cell of a two cell track contains a crate,
 					**	the check for goodies before movement starts.
 					*/
-					if (!Map[destcell].Goodie_Check(this)) {
+					bool goodie_ok = Map[destcell].Goodie_Check(this);
+					if (!IsActive) return(false);
+					if (!goodie_ok) {
 						cando = MOVE_NO;
 						if (!IsActive) return(false);
 					} else {
@@ -1219,6 +1223,7 @@ bool DriveClass::Start_Of_Move(void)
 		IsNewNavCom = false;
 		TrackIndex = 0;
 		if (!Start_Driver(dest)) {
+			if (!IsActive) return(false);
 			TrackNumber = -1;
 			Path[0] = FACING_NONE;
 			Set_Speed(0);
