@@ -459,6 +459,7 @@ static void Main_Menu_Options_Dialog(void)
 	char ai108_label[64];
 	char de_label[64];
 	char fr_label[64];
+	char en_label[64];
 	char am_label[64];
 	char fs_label[64];
 	char ws_label[64];
@@ -469,12 +470,13 @@ static void Main_Menu_Options_Dialog(void)
 	TextButtonClass ai108_btn(102, ai108_label, TPF_BUTTON, col1_x, row2_y, btn_w, btn_h);
 	TextButtonClass de_btn(104, de_label, TPF_BUTTON, col1_x, row3_y, btn_w, btn_h);
 	TextButtonClass fr_btn(105, fr_label, TPF_BUTTON, col1_x, row4_y, btn_w, btn_h);
-	TextButtonClass am_btn(106, am_label, TPF_BUTTON, col1_x, row5_y, btn_w, btn_h);
+	TextButtonClass en_btn(111, en_label, TPF_BUTTON, col1_x, row5_y, btn_w, btn_h);
 
-	TextButtonClass amm_btn(109, amm_label, TPF_BUTTON, col2_x, row1_y, btn_w, btn_h);
-	TextButtonClass csm_btn(110, csm_label, TPF_BUTTON, col2_x, row2_y, btn_w, btn_h);
-	TextButtonClass fs_btn(107, fs_label, TPF_BUTTON, col2_x, row3_y, btn_w, btn_h);
-	TextButtonClass ws_btn(108, ws_label, TPF_BUTTON, col2_x, row4_y, btn_w, btn_h);
+	TextButtonClass am_btn(106, am_label, TPF_BUTTON, col2_x, row1_y, btn_w, btn_h);
+	TextButtonClass amm_btn(109, amm_label, TPF_BUTTON, col2_x, row2_y, btn_w, btn_h);
+	TextButtonClass csm_btn(110, csm_label, TPF_BUTTON, col2_x, row3_y, btn_w, btn_h);
+	TextButtonClass fs_btn(107, fs_label, TPF_BUTTON, col2_x, row4_y, btn_w, btn_h);
+	TextButtonClass ws_btn(108, ws_label, TPF_BUTTON, col2_x, row5_y, btn_w, btn_h);
 
 	int d_ok_w = 48 * RESFACTOR;
 	int d_ok_h = 10 * RESFACTOR;
@@ -484,6 +486,7 @@ static void Main_Menu_Options_Dialog(void)
 	ai108_btn.Add_Tail(*commands);
 	de_btn.Add_Tail(*commands);
 	fr_btn.Add_Tail(*commands);
+	en_btn.Add_Tail(*commands);
 	am_btn.Add_Tail(*commands);
 	amm_btn.Add_Tail(*commands);
 	csm_btn.Add_Tail(*commands);
@@ -499,8 +502,9 @@ static void Main_Menu_Options_Dialog(void)
 			Options.Fullscreen = MacSDL_GetFullscreen();
 			strcpy(skip_label, Options.SkipIntro ? "[X] Skip Intro" : "[  ] Skip Intro");
 			strcpy(ai108_label, Options.Classic108AI ? "[X] Original 1.08 AI" : "[  ] Original 1.08 AI");
-			strcpy(de_label, Options.MapLanguage == 1 ? "[X] Deutsch (Karten)" : "[  ] Deutsch (Karten)");
-			strcpy(fr_label, Options.MapLanguage == 2 ? "[X] Francais (Cartes)" : "[  ] Francais (Cartes)");
+			strcpy(de_label, (Options.MapLanguage == 0 || Options.MapLanguage == 1) ? "[X] Deutsch" : "[  ] Deutsch");
+			strcpy(fr_label, Options.MapLanguage == 2 ? "[X] Francais" : "[  ] Francais");
+			strcpy(en_label, Options.MapLanguage == 3 ? "[X] English" : "[  ] English");
 			strcpy(am_label, Options.AftermathUnits ? "[X] Aftermath Einheiten" : "[  ] Aftermath Einheiten");
 			strcpy(amm_label, Options.AftermathMaps ? "[X] Aftermath Maps" : "[  ] Aftermath Maps");
 			strcpy(csm_label, Options.CounterstrikeMaps ? "[X] Counterstrike Maps" : "[  ] Counterstrike Maps");
@@ -527,16 +531,28 @@ static void Main_Menu_Options_Dialog(void)
 			Options.Save_Settings();
 			display = true;
 		} else if (input == (104 | KN_BUTTON)) {
-			Options.MapLanguage = (Options.MapLanguage == 1) ? 0 : 1;
-			Options.Save_Settings();
-			Session.Free_Scenario_Descriptions();
-			Session.Read_Scenario_Descriptions();
+			if (Options.MapLanguage != 0) {
+				Options.MapLanguage = 0;
+				Options.Save_Settings();
+				Session.Free_Scenario_Descriptions();
+				Session.Read_Scenario_Descriptions();
+			}
 			display = true;
 		} else if (input == (105 | KN_BUTTON)) {
-			Options.MapLanguage = (Options.MapLanguage == 2) ? 0 : 2;
-			Options.Save_Settings();
-			Session.Free_Scenario_Descriptions();
-			Session.Read_Scenario_Descriptions();
+			if (Options.MapLanguage != 2) {
+				Options.MapLanguage = 2;
+				Options.Save_Settings();
+				Session.Free_Scenario_Descriptions();
+				Session.Read_Scenario_Descriptions();
+			}
+			display = true;
+		} else if (input == (111 | KN_BUTTON)) {
+			if (Options.MapLanguage != 3) {
+				Options.MapLanguage = 3;
+				Options.Save_Settings();
+				Session.Free_Scenario_Descriptions();
+				Session.Read_Scenario_Descriptions();
+			}
 			display = true;
 		} else if (input == (106 | KN_BUTTON)) {
 			Options.AftermathUnits = !Options.AftermathUnits;

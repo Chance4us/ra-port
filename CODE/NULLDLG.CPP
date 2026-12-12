@@ -3436,8 +3436,8 @@ int Com_Scenario_Dialog(bool skirmish)
 	for (i = 0; i < Session.Scenarios.Count(); i++) {
 		const char *orig_desc = Session.Scenarios[i]->Description();
 		const char *disp_desc = orig_desc;
-		if (Options.MapLanguage == 1 || Options.MapLanguage == 2) {
-			char const **lang_tbl = (Options.MapLanguage == 1) ? GerMisStr : FreMisStr;
+		if (Options.MapLanguage == 0 || Options.MapLanguage == 1 || Options.MapLanguage == 2) {
+			char const **lang_tbl = (Options.MapLanguage == 2) ? FreMisStr : GerMisStr;
 			for (int k = 0; lang_tbl[k] != NULL && lang_tbl[k+1] != NULL; k += 2) {
 				if (!strcmp(orig_desc, lang_tbl[k])) {
 					disp_desc = lang_tbl[k+1];
