@@ -437,23 +437,23 @@ int Do_Menu(char const ** strings, bool )
  *=========================================================================*/
 static void Main_Menu_Options_Dialog(void)
 {
-	int d_dialog_w = 240 * RESFACTOR;
 	Options.Fullscreen = MacSDL_GetFullscreen();
-	int d_dialog_h = 182 * RESFACTOR;
+
+	int d_dialog_w = 296 * RESFACTOR;
+	int d_dialog_h = 152 * RESFACTOR;
 	int d_dialog_x = (SeenBuff.Get_Width() - d_dialog_w) / 2;
 	int d_dialog_y = (SeenBuff.Get_Height() - d_dialog_h) / 2;
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);
 
-	int btn_w = 180 * RESFACTOR;
+	int btn_w = 132 * RESFACTOR;
 	int btn_h = 11 * RESFACTOR;
-	int btn_x = d_dialog_cx - (btn_w / 2);
-	int btn1_y = d_dialog_y + (22 * RESFACTOR);
-	int btn2_y = btn1_y + (16 * RESFACTOR);
-	int btn3_y = btn2_y + (16 * RESFACTOR);
-	int btn4_y = btn3_y + (16 * RESFACTOR);
-	int btn5_y = btn4_y + (16 * RESFACTOR);
-	int btn6_y = btn5_y + (16 * RESFACTOR);
-	int btn7_y = btn6_y + (16 * RESFACTOR);
+	int col1_x = d_dialog_x + (12 * RESFACTOR);
+	int col2_x = d_dialog_x + d_dialog_w - btn_w - (12 * RESFACTOR);
+	int row1_y = d_dialog_y + (24 * RESFACTOR);
+	int row2_y = row1_y + (18 * RESFACTOR);
+	int row3_y = row2_y + (18 * RESFACTOR);
+	int row4_y = row3_y + (18 * RESFACTOR);
+	int row5_y = row4_y + (18 * RESFACTOR);
 
 	char skip_label[64];
 	char ai108_label[64];
@@ -462,21 +462,19 @@ static void Main_Menu_Options_Dialog(void)
 	char am_label[64];
 	char fs_label[64];
 	char ws_label[64];
-	strcpy(skip_label, Options.SkipIntro ? "[X] Skip Intro" : "[  ] Skip Intro");
-	strcpy(ai108_label, Options.Classic108AI ? "[X] Original 1.08 AI" : "[  ] Original 1.08 AI");
-	strcpy(de_label, Options.MapLanguage == 1 ? "[X] Deutsch (Karten)" : "[  ] Deutsch (Karten)");
-	strcpy(fr_label, Options.MapLanguage == 2 ? "[X] Francais (Cartes)" : "[  ] Francais (Cartes)");
-	strcpy(am_label, Options.AftermathUnits ? "[X] Aftermath Einheiten" : "[  ] Aftermath Einheiten");
-	strcpy(fs_label, Options.Fullscreen ? "[X] Fullscreen" : "[  ] Fullscreen");
-	strcpy(ws_label, Options.Widescreen ? "[X] Widescreen (Neustart)" : "[  ] Widescreen (Neustart)");
+	char amm_label[64];
+	char csm_label[64];
 
-	TextButtonClass skip_btn(101, skip_label, TPF_BUTTON, btn_x, btn1_y, btn_w, btn_h);
-	TextButtonClass ai108_btn(102, ai108_label, TPF_BUTTON, btn_x, btn2_y, btn_w, btn_h);
-	TextButtonClass de_btn(104, de_label, TPF_BUTTON, btn_x, btn3_y, btn_w, btn_h);
-	TextButtonClass fr_btn(105, fr_label, TPF_BUTTON, btn_x, btn4_y, btn_w, btn_h);
-	TextButtonClass am_btn(106, am_label, TPF_BUTTON, btn_x, btn5_y, btn_w, btn_h);
-	TextButtonClass fs_btn(107, fs_label, TPF_BUTTON, btn_x, btn6_y, btn_w, btn_h);
-	TextButtonClass ws_btn(108, ws_label, TPF_BUTTON, btn_x, btn7_y, btn_w, btn_h);
+	TextButtonClass skip_btn(101, skip_label, TPF_BUTTON, col1_x, row1_y, btn_w, btn_h);
+	TextButtonClass ai108_btn(102, ai108_label, TPF_BUTTON, col1_x, row2_y, btn_w, btn_h);
+	TextButtonClass de_btn(104, de_label, TPF_BUTTON, col1_x, row3_y, btn_w, btn_h);
+	TextButtonClass fr_btn(105, fr_label, TPF_BUTTON, col1_x, row4_y, btn_w, btn_h);
+	TextButtonClass am_btn(106, am_label, TPF_BUTTON, col1_x, row5_y, btn_w, btn_h);
+
+	TextButtonClass amm_btn(109, amm_label, TPF_BUTTON, col2_x, row1_y, btn_w, btn_h);
+	TextButtonClass csm_btn(110, csm_label, TPF_BUTTON, col2_x, row2_y, btn_w, btn_h);
+	TextButtonClass fs_btn(107, fs_label, TPF_BUTTON, col2_x, row3_y, btn_w, btn_h);
+	TextButtonClass ws_btn(108, ws_label, TPF_BUTTON, col2_x, row4_y, btn_w, btn_h);
 
 	int d_ok_w = 48 * RESFACTOR;
 	int d_ok_h = 10 * RESFACTOR;
@@ -487,6 +485,8 @@ static void Main_Menu_Options_Dialog(void)
 	de_btn.Add_Tail(*commands);
 	fr_btn.Add_Tail(*commands);
 	am_btn.Add_Tail(*commands);
+	amm_btn.Add_Tail(*commands);
+	csm_btn.Add_Tail(*commands);
 	fs_btn.Add_Tail(*commands);
 	ws_btn.Add_Tail(*commands);
 	ok_btn.Add_Tail(*commands);
@@ -496,13 +496,16 @@ static void Main_Menu_Options_Dialog(void)
 	while (process) {
 		Call_Back();
 		if (display) {
+			Options.Fullscreen = MacSDL_GetFullscreen();
 			strcpy(skip_label, Options.SkipIntro ? "[X] Skip Intro" : "[  ] Skip Intro");
 			strcpy(ai108_label, Options.Classic108AI ? "[X] Original 1.08 AI" : "[  ] Original 1.08 AI");
 			strcpy(de_label, Options.MapLanguage == 1 ? "[X] Deutsch (Karten)" : "[  ] Deutsch (Karten)");
 			strcpy(fr_label, Options.MapLanguage == 2 ? "[X] Francais (Cartes)" : "[  ] Francais (Cartes)");
-	strcpy(am_label, Options.AftermathUnits ? "[X] Aftermath Einheiten" : "[  ] Aftermath Einheiten");
-	strcpy(fs_label, Options.Fullscreen ? "[X] Fullscreen" : "[  ] Fullscreen");
-	strcpy(ws_label, Options.Widescreen ? "[X] Widescreen (Neustart)" : "[  ] Widescreen (Neustart)");
+			strcpy(am_label, Options.AftermathUnits ? "[X] Aftermath Einheiten" : "[  ] Aftermath Einheiten");
+			strcpy(amm_label, Options.AftermathMaps ? "[X] Aftermath Maps" : "[  ] Aftermath Maps");
+			strcpy(csm_label, Options.CounterstrikeMaps ? "[X] Counterstrike Maps" : "[  ] Counterstrike Maps");
+			strcpy(fs_label, Options.Fullscreen ? "[X] Fullscreen" : "[  ] Fullscreen");
+			strcpy(ws_label, Options.Widescreen ? "[X] Widescreen" : "[  ] Widescreen");
 			Hide_Mouse();
 			Set_Logic_Page(HidPage);
 			Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
@@ -543,6 +546,18 @@ static void Main_Menu_Options_Dialog(void)
 		} else if (input == (108 | KN_BUTTON)) {
 			Options.Widescreen = !Options.Widescreen;
 			Options.Save_Settings();
+			display = true;
+		} else if (input == (109 | KN_BUTTON)) {
+			Options.AftermathMaps = !Options.AftermathMaps;
+			Options.Save_Settings();
+			Session.Free_Scenario_Descriptions();
+			Session.Read_Scenario_Descriptions();
+			display = true;
+		} else if (input == (110 | KN_BUTTON)) {
+			Options.CounterstrikeMaps = !Options.CounterstrikeMaps;
+			Options.Save_Settings();
+			Session.Free_Scenario_Descriptions();
+			Session.Read_Scenario_Descriptions();
 			display = true;
 		} else if (input == (103 | KN_BUTTON) || input == KN_RETURN || input == KN_ESC) {
 			Options.Save_Settings();

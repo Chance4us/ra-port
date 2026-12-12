@@ -73,6 +73,8 @@ class OptionsClass {
 		bool AftermathUnits;
 		bool Fullscreen;
 		bool Widescreen;
+		bool AftermathMaps;
+		bool CounterstrikeMaps;
 
 		/*
 		**	These are the hotkeys used for keyboard control.

@@ -1149,8 +1149,16 @@ void SessionClass::Write_MultiPlayer_Settings (void)
 // Multiplayer maps >24, with a numerical name, are Counterstrike.
 // Multiplayer maps with an alphabetical name, like SCMJGEA.INI, are Aftermath.
 
+#ifdef FIXIT_CSII
+bool Is_Mission_Aftermath (char *file_name);
+#endif
 bool Is_Mission_Counterstrike (char *file_name)
 {
+#ifdef FIXIT_CSII
+	if (Is_Mission_Aftermath(file_name)) {
+		return(false);
+	}
+#endif
 	int scenario_number = 0;
 
 	if ( isdigit ( file_name[5] )){
@@ -1169,19 +1177,23 @@ bool Is_Mission_Counterstrike (char *file_name)
 #ifdef FIXIT_CSII	//	checked - ajw 9/28/98
 bool Is_Mission_Aftermath (char *file_name)
 {
-	//	ajw added
-	//	Must start with "scm".
 	char szCopy[ _MAX_PATH + 1 ];
 	strcpy( szCopy, file_name );
 	_strlwr( szCopy );
+	if (isdigit((unsigned char)szCopy[0])) {
+		return true;
+	}
 	if( strstr( szCopy, "scm" ) != szCopy )
 		return false;
 
-	if (isdigit(file_name[5])) {
-		return(false);
+	if (isdigit((unsigned char)file_name[5])) {
+		int num = 0;
+		sscanf(file_name, "SCM%03d", &num);
+		if (num == 0) sscanf(file_name, "scm%03d", &num);
+		return (num >= 105);
 	}
 
-	if ( !isdigit(file_name[3]) || !isdigit(file_name[4]) ) {
+	if ( !isdigit((unsigned char)file_name[3]) || !isdigit((unsigned char)file_name[4]) ) {
 		return (true);
 	}
 	return (false);
@@ -1230,9 +1242,19 @@ bool Is_Mission_126x126 (char *file_name)		//	This is no longer used. ajw
  *=========================================================================*/
 void SessionClass::Read_Scenario_Descriptions (void)
 {
+	int saved_req_cd = RequiredCD;
+	RequiredCD = -2;
 
 	//	Clear the scenario description lists
 	Scenarios.Clear();
+
+	INIClass cs_ini, am_ini;
+	{
+		CCFileClass f_cs("CSTRIKE.PKT");
+		if (f_cs.Is_Available()) cs_ini.Load(f_cs);
+		CCFileClass f_am("AFTMATH.PKT");
+		if (f_am.Is_Available()) am_ini.Load(f_am);
+	}
 
 	/*
 	**	Fetch the main multiplayer scenario packet data.
@@ -1253,6 +1275,10 @@ void SessionClass::Read_Scenario_Descriptions (void)
 //debugprint( "Found %i missions in Missions.pkt\n", count );
 		for (int index = 0; index < count; index++) {
 			char const * fname = ini.Get_Entry("Missions", index);
+			bool is_cs = Is_Mission_Counterstrike((char*)fname) || (cs_ini.Find_Entry("Missions", fname) != NULL);
+			bool is_am = Is_Mission_Aftermath((char*)fname) || (am_ini.Find_Entry("Missions", fname) != NULL);
+			if (!::Options.CounterstrikeMaps && is_cs) continue;
+			if (!::Options.AftermathMaps && is_am) continue;
 			char buffer[128];
 			ini.Get_String("Missions", fname, "", buffer, sizeof(buffer));
 #ifdef FIXIT_VERSION_3
@@ -1305,6 +1331,15 @@ void SessionClass::Read_Scenario_Descriptions (void)
 			int count = ini.Entry_Count("Missions");
 			for (int index = 0; index < count; index++) {
 				char const * fname = ini.Get_Entry("Missions", index);
+				bool is_cs = Is_Mission_Counterstrike((char*)fname) || (cs_ini.Find_Entry("Missions", fname) != NULL);
+				bool is_am = Is_Mission_Aftermath((char*)fname) || (am_ini.Find_Entry("Missions", fname) != NULL);
+				if (!::Options.CounterstrikeMaps && is_cs) continue;
+				if (!::Options.AftermathMaps && is_am) continue;
+				bool already = false;
+				for (int s_i = 0; s_i < Scenarios.Count(); s_i++) {
+					if (stricmp(Scenarios[s_i]->Get_Filename(), fname) == 0) { already = true; break; }
+				}
+				if (already) continue;
 				char buffer[128];
 				ini.Get_String("Missions", fname, "", buffer, sizeof(buffer));
 
@@ -1342,7 +1377,7 @@ void SessionClass::Read_Scenario_Descriptions (void)
 	** of problems without obviously giving the maps away to non-CS owners.
 	*/
 #ifdef FIXIT_VERSION_3
-	if( Is_Counterstrike_Installed() )
+	if( Is_Counterstrike_Installed() && (::Options.CounterstrikeMaps || ::Options.AftermathMaps) )
 	{
 #endif
 		CCFileClass file2("CSTRIKE.PKT");
@@ -1353,6 +1388,9 @@ void SessionClass::Read_Scenario_Descriptions (void)
 //debugprint( "Found %i missions in cstrike.pkt\n", count );
 			for (int index = 0; index < count; index++) {
 				char const * fname = ini.Get_Entry("Missions", index);
+				bool entry_is_am = Is_Mission_Aftermath((char*)fname);
+				if (entry_is_am && !::Options.AftermathMaps) continue;
+				if (!entry_is_am && !::Options.CounterstrikeMaps) continue;
 				bool already = false;
 				for (int s_i = 0; s_i < Scenarios.Count(); s_i++) {
 					if (stricmp(Scenarios[s_i]->Get_Filename(), fname) == 0) { already = true; break; }
@@ -1386,8 +1424,34 @@ void SessionClass::Read_Scenario_Descriptions (void)
 #endif
   #endif
 
-#ifdef FIXIT_VERSION_3		//	Aftermath scenarios are now in their own pkt file.
-	if( Is_Aftermath_Installed() )
+#if 1		//	Aftermath scenarios from AM_GENERAL.MIX (MISSIONS.PKT) and AFTMATH.PKT
+	if( Is_Aftermath_Installed() && ::Options.AftermathMaps )
+	{
+		const char *am_pkts[] = {"MISSIONS.PKT", "AFTMATH.PKT", NULL};
+		for (int ap = 0; am_pkts[ap] != NULL; ++ap) {
+			CCFileClass file_am(am_pkts[ap]);
+			if (file_am.Is_Available()) {
+				INIClass ini;
+				ini.Load(file_am);
+				int count = ini.Entry_Count("Missions");
+				for (int index = 0; index < count; index++) {
+					char const * fname = ini.Get_Entry("Missions", index);
+					if (!Is_Mission_Aftermath((char*)fname)) continue;
+					bool already = false;
+					for (int s_i = 0; s_i < Scenarios.Count(); s_i++) {
+						if (stricmp(Scenarios[s_i]->Get_Filename(), fname) == 0) { already = true; break; }
+					}
+					if (already) continue;
+					char buffer[128];
+					ini.Get_String("Missions", fname, "", buffer, sizeof(buffer));
+					bool official = Is_Mission_126x126((char *)fname);
+					if (!official) official = !Is_Mission_Aftermath((char *)fname);
+					Scenarios.Add(new MultiMission(fname, buffer, NULL, official, false));
+				}
+			}
+		}
+	}
+	if( false && Is_Aftermath_Installed() && ::Options.AftermathMaps )
 	{
 		CCFileClass file2("AFTMATH.PKT");
 		if (file2.Is_Available()) {
@@ -1540,6 +1604,7 @@ void SessionClass::Read_Scenario_Descriptions (void)
   #endif
 
 #endif	//WIN32
+	RequiredCD = saved_req_cd;
 }
 
 
