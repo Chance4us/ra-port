@@ -719,6 +719,10 @@ void SidebarClass::Draw_It(bool complete)
 	**	Draw the side strip elements by calling their respective draw functions.
 	*/
 	if (IsSidebarActive) {
+		if (Column[0].IsToRedraw || Column[1].IsToRedraw) {
+			Column[0].IsToRedraw = true;
+			Column[1].IsToRedraw = true;
+		}
 		Column[0].Draw_It(complete);
 		Column[1].Draw_It(complete);
 
@@ -1594,6 +1598,21 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 		*/
 		if (BuildableCount < MAX_VISIBLE) {
 			CC_Draw_Shape(LogoShapes, ID,	X+(2*RESFACTOR),	Y,	WINDOW_MAIN, SHAPE_WIN_REL|SHAPE_NORMAL,	0);
+			int old_x = WindowList[WINDOW_SIDEBAR][WINDOWX];
+			int old_y = WindowList[WINDOW_SIDEBAR][WINDOWY];
+			int old_w = WindowList[WINDOW_SIDEBAR][WINDOWWIDTH];
+			int old_h = WindowList[WINDOW_SIDEBAR][WINDOWHEIGHT];
+			int clip_y = Y + (4 * OBJECT_HEIGHT * RESFACTOR);
+			int clip_h = 2 * OBJECT_HEIGHT * RESFACTOR;
+			WindowList[WINDOW_SIDEBAR][WINDOWX] = X + (2 * RESFACTOR);
+			WindowList[WINDOW_SIDEBAR][WINDOWY] = clip_y;
+			WindowList[WINDOW_SIDEBAR][WINDOWWIDTH] = OBJECT_WIDTH * RESFACTOR;
+			WindowList[WINDOW_SIDEBAR][WINDOWHEIGHT] = clip_h;
+			CC_Draw_Shape(LogoShapes, ID,	0,	-2 * OBJECT_HEIGHT * RESFACTOR,	WINDOW_SIDEBAR, SHAPE_WIN_REL|SHAPE_NORMAL,	0);
+			WindowList[WINDOW_SIDEBAR][WINDOWX] = old_x;
+			WindowList[WINDOW_SIDEBAR][WINDOWY] = old_y;
+			WindowList[WINDOW_SIDEBAR][WINDOWWIDTH] = old_w;
+			WindowList[WINDOW_SIDEBAR][WINDOWHEIGHT] = old_h;
 		}
 
 		/*
