@@ -2305,8 +2305,11 @@ bool Read_Scenario_INI(char * fname, bool )
 	*/
 	INIClass mini;
 	CCFileClass mger("MISSION.GER");
-	if (Options.MapLanguage == 0 && mger.Is_Available()) {
+	CCFileClass mfre("MISSION.FRE");
+	if ((Options.MapLanguage == 0 || Options.MapLanguage == 1) && mger.Is_Available()) {
 		mini.Load(mger);
+	} else if (Options.MapLanguage == 2 && mfre.Is_Available()) {
+		mini.Load(mfre);
 	} else {
 		mini.Load(CCFileClass("MISSION.INI"));
 	}

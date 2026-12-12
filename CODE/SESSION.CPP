@@ -1260,9 +1260,7 @@ void SessionClass::Read_Scenario_Descriptions (void)
 	**	Fetch the main multiplayer scenario packet data.
 	*/
 	const char *pkt_name = "BASE_MISSIONS.PKT";
-	if (::Options.MapLanguage == 0 && CCFileClass("MISSIONS_DE.PKT").Is_Available()) {
-		pkt_name = "MISSIONS_DE.PKT";
-	} else if (::Options.MapLanguage == 2 && CCFileClass("MISSIONS_FR.PKT").Is_Available()) {
+	if (::Options.MapLanguage == 2 && CCFileClass("MISSIONS_FR.PKT").Is_Available()) {
 		pkt_name = "MISSIONS_FR.PKT";
 	} else if (!CCFileClass("BASE_MISSIONS.PKT").Is_Available()) {
 		pkt_name = "MISSIONS.PKT";
