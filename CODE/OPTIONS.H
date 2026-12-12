@@ -71,6 +71,8 @@ class OptionsClass {
 		bool Classic108AI;
 		int MapLanguage;
 		bool AftermathUnits;
+		bool Fullscreen;
+		bool Widescreen;
 
 		/*
 		**	These are the hotkeys used for keyboard control.

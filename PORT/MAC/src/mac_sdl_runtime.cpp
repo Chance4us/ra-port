@@ -159,11 +159,28 @@ static DWORD mac_now_ms(void)
 	return (DWORD)SDL_GetTicks();
 }
 
+static bool mac_custom_opt_bool(char const *key, bool fallback)
+{
+	FILE *f = fopen("CUSTOM_OPTS.INI", "r");
+	if (!f) return fallback;
+	char line[128];
+	size_t klen = strlen(key);
+	bool res = fallback;
+	while (fgets(line, sizeof(line), f)) {
+		if (strncmp(line, key, klen) == 0 && line[klen] == '=') {
+			res = (atoi(line + klen + 1) != 0);
+			break;
+		}
+	}
+	fclose(f);
+	return res;
+}
+
 static bool mac_fullscreen_env_requested(void)
 {
 	char const *value = getenv("RA_FULLSCREEN");
 	if (!value || !value[0]) {
-		return false;
+		return mac_custom_opt_bool("Fullscreen", false);
 	}
 	return strcmp(value, "0") != 0 && strcmp(value, "false") != 0 && strcmp(value, "FALSE") != 0 &&
 		strcmp(value, "no") != 0 && strcmp(value, "NO") != 0;
@@ -173,7 +190,7 @@ static bool mac_widescreen_env_requested(void)
 {
 	char const *value = getenv("RA_WIDESCREEN");
 	if (!value || !value[0]) {
-		return false;
+		return mac_custom_opt_bool("Widescreen", false);
 	}
 	return strcmp(value, "0") != 0 && strcmp(value, "false") != 0 && strcmp(value, "FALSE") != 0 &&
 		strcmp(value, "no") != 0 && strcmp(value, "NO") != 0;
