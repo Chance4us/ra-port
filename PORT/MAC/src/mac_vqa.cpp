@@ -261,7 +261,7 @@ static bool vqa_read_chunk_data(MacVQAState *state, MacVQAChunk const &chunk, st
 	if (chunk.size != 0 && !vqa_read(state, &data[0], chunk.size)) {
 		return false;
 	}
-	if ((chunk.size & 1) && !vqa_skip(state, 1)) {
+	if ((chunk.size & 1) && state->file_pos < state->form_end && !vqa_skip(state, 1)) {
 		return false;
 	}
 	return true;
@@ -269,13 +269,14 @@ static bool vqa_read_chunk_data(MacVQAState *state, MacVQAChunk const &chunk, st
 
 static bool vqa_chunk_fits(MacVQAState *state, MacVQAChunk const &chunk, unsigned long end)
 {
-	return state && state->file_pos <= end && vqa_pad(chunk.size) <= end - state->file_pos && chunk.size <= VQA_MAX_CHUNK_SIZE;
+	return state && state->file_pos <= end && chunk.size <= end - state->file_pos && chunk.size <= VQA_MAX_CHUNK_SIZE;
 }
 
 static bool vqa_lcw_uncompress(std::vector<unsigned char> const &source, std::vector<unsigned char> &dest, unsigned long *written)
 {
 	if (source.empty() || dest.empty()) return false;
-	return LCW_Uncompress_Bounded(&source[0], (unsigned long)source.size(), &dest[0], (unsigned long)dest.size(), written) != 0;
+	int r = LCW_Uncompress_Bounded(&source[0], (unsigned long)source.size(), &dest[0], (unsigned long)dest.size(), written);
+	return r != 0;
 }
 
 static bool vqa_skip_chunk_data(MacVQAState *state, MacVQAChunk const &chunk)
@@ -385,6 +386,11 @@ static bool vqa_audio_format(MacVQAState *state, int *rate, int *channels, int *
 		*bits = state->header.BitsPerSample;
 	}
 
+	if (*rate <= 0 && (state->header.Flags & 1)) {
+		*rate = 22050;
+		*channels = 1;
+		*bits = 16;
+	}
 	if (*rate <= 0 || (*channels != 1 && *channels != 2) || (*bits != 8 && *bits != 16)) {
 		return false;
 	}
@@ -765,7 +771,7 @@ static bool vqa_process_container(MacVQAState *state, MacVQAChunk const &contain
 	if (state->file_pos < end && !vqa_skip(state, end - state->file_pos)) {
 		return false;
 	}
-	if ((container.size & 1) && !vqa_skip(state, 1)) {
+	if ((container.size & 1) && (state->file_pos & 1) && !vqa_skip(state, 1)) {
 		return false;
 	}
 	return true;
@@ -782,7 +788,7 @@ static bool vqa_process_frame_range(MacVQAState *state, unsigned long start, uns
 			return false;
 		}
 		if (!vqa_chunk_fits(state, chunk, end)) return false;
-		if (vqa_id_is(chunk.id, "VQFR") || vqa_id_is(chunk.id, "VQFK")) {
+		if (vqa_id_is(chunk.id, "VQFR") || vqa_id_is(chunk.id, "VQFK") || vqa_id_is(chunk.id, "SNDS")) {
 			if (!vqa_process_container(state, chunk, have_pointers, palette_changed)) {
 				return false;
 			}
@@ -1076,6 +1082,7 @@ long VQA_Open(VQAHandle *handle, char const *filename, VQAConfig *config)
 	unsigned long rows = state->header.ImageHeight / state->header.BlockHeight;
 	unsigned long pointer_size = blocks_per_row * rows * 2UL;
 	unsigned long codebook_size = (unsigned long)state->header.CBentries * state->header.BlockWidth * state->header.BlockHeight;
+	if (codebook_size < 32768UL) codebook_size = 32768UL;
 	if (pointer_size == 0 || codebook_size == 0) {
 		vqa_close_stream(state);
 		return VQAERR_NOTVQA;
@@ -1132,18 +1139,29 @@ long VQA_Play(VQAHandle *handle, long mode)
 			return VQAERR_EOF;
 		}
 
-		unsigned long frame_start = state->frame_offsets[(size_t)state->current_frame];
-		unsigned long frame_end = state->current_frame + 1 < (long)state->frame_offsets.size() ? state->frame_offsets[(size_t)state->current_frame + 1] : state->form_end;
-		if (frame_end < frame_start) {
-			frame_end = frame_start;
-		}
-
 		std::vector<unsigned char> frame_codebook = state->codebook;
 		bool have_pointers = false;
 		bool palette_changed = false;
-		if (!vqa_process_frame_range(state, frame_start, frame_end, &have_pointers, &palette_changed)) {
-			state->stats.end_time = (long)timeGetTime();
-			return VQAERR_READ;
+		bool got_video_frame = false;
+		while (state->file_pos + 8 <= state->form_end && !got_video_frame) {
+			MacVQAChunk chunk;
+			if (!vqa_read_chunk(state, &chunk) || !vqa_chunk_fits(state, chunk, state->form_end)) {
+				state->stats.end_time = (long)timeGetTime();
+				return VQAERR_READ;
+			}
+			if (vqa_id_is(chunk.id, "VQFR") || vqa_id_is(chunk.id, "VQFK") || vqa_id_is(chunk.id, "SNDS")) {
+				bool is_vid = vqa_id_is(chunk.id, "VQFR") || vqa_id_is(chunk.id, "VQFK");
+				if (!vqa_process_container(state, chunk, &have_pointers, &palette_changed)) {
+					state->stats.end_time = (long)timeGetTime();
+					return VQAERR_READ;
+				}
+				if (is_vid) got_video_frame = true;
+			} else {
+				if (!vqa_process_video_chunk(state, chunk, &have_pointers, &palette_changed)) {
+					state->stats.end_time = (long)timeGetTime();
+					return VQAERR_READ;
+				}
+			}
 		}
 		state->stats.loaded_frames++;
 

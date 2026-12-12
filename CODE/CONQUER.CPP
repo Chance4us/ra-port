@@ -2573,7 +2573,7 @@ long MixFileHandler(VQAHandle * vqa, long action, void * buffer, long nbytes)
 		** VQAERR_READ.
 		*/
 		case VQACMD_READ:
-			error = (file->Read(buffer, (unsigned short)nbytes) != (unsigned short)nbytes);
+			error = (file->Read(buffer, nbytes) != nbytes);
 			break;
 
 		/*
@@ -2819,6 +2819,16 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn)
 		//			Mono_Set_Cursor(0, 0);Mono_Printf("[%s]", fullname);
 		#endif
 
+		static MFCD *tlf_movies_mix = NULL;
+		if (tlf_movies_mix == NULL && CCFileClass("MOVIES-TLF.MIX").Is_Available()) {
+			tlf_movies_mix = new MFCD("MOVIES-TLF.MIX", &FastKey);
+		}
+		if (!CCFileClass(fullname).Is_Available() && stricmp(name, "ANTINTRO") == 0 && CCFileClass("ANTBRF.VQA").Is_Available()) {
+			_makepath(fullname, NULL, NULL, "ANTBRF", ".VQA");
+			#ifdef WIN32
+			_makepath(palname, NULL, NULL, "ANTBRF", ".VQP");
+			#endif
+		}
 		if (!CCFileClass(fullname).Is_Available()){
 			#ifdef CHEAT_KEYS
 			//		 Mono_Printf("fullname: %s\n", fullname);
