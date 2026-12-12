@@ -324,6 +324,7 @@ int ListClass::Draw_Me(int forced)
 		*/
 		if (List.Count()) {
 			for (int index = 0; index < LineCount; index++)  {
+				if ((Y + (LineHeight * index) + 1 + LineHeight) > (Y + Height - 1)) break;
 				int line = CurrentTopIndex + index;
 
 				if (List.Count() > line) {

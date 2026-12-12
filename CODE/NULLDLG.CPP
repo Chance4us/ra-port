@@ -2957,6 +2957,37 @@ static void Save_Skirmish_Opts(const SkirmishSavedOpts &opts)
 	std::fclose(f);
 }
 
+static const char *Fix_Addon_Map_Umlauts(const char *src, char *buf, size_t buf_sz)
+{
+	size_t out = 0;
+	for (size_t i = 0; src[i] != '\0' && out + 2 < buf_sz; ++i) {
+		unsigned char c = (unsigned char)src[i];
+		if (c == 0xC3 && src[i + 1] != '\0') {
+			unsigned char c2 = (unsigned char)src[i + 1];
+			if (c2 == 0xA4) { buf[out++] = (char)0x84; ++i; continue; }
+			if (c2 == 0x84) { buf[out++] = (char)0x8E; ++i; continue; }
+			if (c2 == 0xB6) { buf[out++] = (char)0x94; ++i; continue; }
+			if (c2 == 0x96) { buf[out++] = (char)0x99; ++i; continue; }
+			if (c2 == 0xBC) { buf[out++] = (char)0x81; ++i; continue; }
+			if (c2 == 0x9C) { buf[out++] = (char)0x9A; ++i; continue; }
+			if (c2 == 0x9F) { buf[out++] = 's'; buf[out++] = 's'; ++i; continue; }
+		}
+		switch (c) {
+			case 0xE4: buf[out++] = (char)0x84; break;
+			case 0xC4: buf[out++] = (char)0x8E; break;
+			case 0xF6: buf[out++] = (char)0x94; break;
+			case 0xD6: buf[out++] = (char)0x99; break;
+			case 0xFC: buf[out++] = (char)0x81; break;
+			case 0xDC: buf[out++] = (char)0x9A; break;
+			case 0xDF:
+			case 0xE1: buf[out++] = 's'; buf[out++] = 's'; break;
+			default:   buf[out++] = (char)c;    break;
+		}
+	}
+	buf[out] = '\0';
+	return buf;
+}
+
 int Com_Scenario_Dialog(bool skirmish)
 {
 	/*........................................................................
@@ -3401,6 +3432,7 @@ int Com_Scenario_Dialog(bool skirmish)
 	/*........................................................................
 	Init scenario description list box
 	........................................................................*/
+	static char addon_desc_bufs[512][128];
 	for (i = 0; i < Session.Scenarios.Count(); i++) {
 		const char *orig_desc = Session.Scenarios[i]->Description();
 		const char *disp_desc = orig_desc;
@@ -3412,6 +3444,10 @@ int Com_Scenario_Dialog(bool skirmish)
 					break;
 				}
 			}
+		}
+		char *scen_fn = (char *)(Session.Scenarios[i]->Get_Filename());
+		if (i < 512 && (Is_Mission_Counterstrike(scen_fn) || Is_Mission_Aftermath(scen_fn))) {
+			disp_desc = Fix_Addon_Map_Umlauts(disp_desc, addon_desc_bufs[i], sizeof(addon_desc_bufs[i]));
 		}
 		int j;
 		for (j = 0; EngMisStr[j] != NULL;  j++) {
@@ -3610,6 +3646,7 @@ oh_dear_its_a_label:
 				Fancy_Text_Print(TXT_LEVEL, d_level_x - 2, d_level_y, scheme, TBLACK, TPF_TEXT | TPF_RIGHT);
 				Fancy_Text_Print(TXT_CREDITS_COLON, d_credits_x - 2, d_credits_y, scheme, TBLACK, TPF_TEXT | TPF_RIGHT);
 				Fancy_Text_Print(TXT_AI_PLAYERS_COLON, d_aiplayers_x - 2*RESFACTOR, d_aiplayers_y, scheme, TBLACK, TPF_TEXT | TPF_RIGHT);
+				SeenBuff.Blit(HidPage);
 			}
 
 			/*..................................................................
@@ -3797,8 +3834,8 @@ oh_dear_its_a_label:
 			case (BUTTON_SCENARIOLIST | KN_BUTTON):
 				if (housebtn.IsDropped) {
 					housebtn.Collapse();
-					display = REDRAW_BACKGROUND;
 				}
+				display = REDRAW_BACKGROUND;
 				if (scenariolist.Current_Index() != Session.Options.ScenarioIndex)
 				{
 					Session.Options.ScenarioIndex = scenariolist.Current_Index();
@@ -3814,8 +3851,8 @@ oh_dear_its_a_label:
 			case (BUTTON_SCENARIOLIST | KN_BUTTON):
 				if (housebtn.IsDropped) {
 					housebtn.Collapse();
-					display = REDRAW_BACKGROUND;
 				}
+				display = REDRAW_BACKGROUND;
 				if (scenariolist.Current_Index() != Session.Options.ScenarioIndex) {
 #ifdef FIXIT_CSII	//	checked - ajw
 					if ( !skirmish && (PlayingAgainstVersion != VERSION_RED_ALERT_107 && PlayingAgainstVersion != VERSION_RED_ALERT_108 && PlayingAgainstVersion < VERSION_AFTERMATH_CS) &&

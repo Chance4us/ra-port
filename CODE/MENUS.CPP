@@ -529,10 +529,14 @@ static void Main_Menu_Options_Dialog(void)
 		} else if (input == (104 | KN_BUTTON)) {
 			Options.MapLanguage = (Options.MapLanguage == 1) ? 0 : 1;
 			Options.Save_Settings();
+			Session.Free_Scenario_Descriptions();
+			Session.Read_Scenario_Descriptions();
 			display = true;
 		} else if (input == (105 | KN_BUTTON)) {
 			Options.MapLanguage = (Options.MapLanguage == 2) ? 0 : 2;
 			Options.Save_Settings();
+			Session.Free_Scenario_Descriptions();
+			Session.Read_Scenario_Descriptions();
 			display = true;
 		} else if (input == (106 | KN_BUTTON)) {
 			Options.AftermathUnits = !Options.AftermathUnits;
