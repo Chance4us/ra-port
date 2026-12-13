@@ -901,19 +901,19 @@ int Main_Menu(unsigned long )
 			commands->Draw_All();
 #ifdef FIXIT_VERSION_3
 			Fancy_Text_Print("V%s", d_dialog_x+d_dialog_w- (18 * RESFACTOR),
-				d_dialog_y+d_dialog_h-(5 * RESFACTOR), GadgetClass::Get_Color_Scheme(), TBLACK,
+				d_dialog_y+d_dialog_h+(9 * RESFACTOR), GadgetClass::Get_Color_Scheme(), TBLACK,
 				TPF_EFNT|TPF_NOSHADOW|TPF_RIGHT,
 				Version_Name());
 #else
 #ifndef WIN32
 			Fancy_Text_Print("V%s", d_dialog_x+d_dialog_w- (18 * RESFACTOR),
-				d_dialog_y+d_dialog_h-(8  * RESFACTOR), GadgetClass::Get_Color_Scheme(), TBLACK,
+				d_dialog_y+d_dialog_h+(9 * RESFACTOR), GadgetClass::Get_Color_Scheme(), TBLACK,
 				TPF_EFNT|TPF_NOSHADOW|TPF_RIGHT,
 				Version_Name());
 
 #else
 			Fancy_Text_Print("V%s", d_dialog_x+d_dialog_w- (18 * RESFACTOR),
-				d_dialog_y+d_dialog_h-(11 * RESFACTOR), GadgetClass::Get_Color_Scheme(), TBLACK,
+				d_dialog_y+d_dialog_h+(9 * RESFACTOR), GadgetClass::Get_Color_Scheme(), TBLACK,
 				TPF_EFNT|TPF_NOSHADOW|TPF_RIGHT,
 				Version_Name());
 
@@ -931,6 +931,63 @@ int Main_Menu(unsigned long )
 			display = false;
 		}
 
+#ifdef FIXIT_ANTS
+		{
+			static bool wh = false, hb = false; static unsigned char bak[130*120];
+			int tx = (ScreenWidth > 640) ? (ScreenWidth - 640) / 2 : 0, ty = (ScreenHeight > 400) ? (ScreenHeight - 400) / 2 : 0;
+			int mx = Get_Mouse_X() - tx, my = Get_Mouse_Y() - ty;
+			int sx = (HidPage.Get_Width() > 640) ? tx + 502 : 502, sy = (HidPage.Get_Height() > 400) ? ty : 0, sw = 120, sh = 112;
+			int hx = mx + ((HidPage.Get_Width() > 640) ? tx : 0), hy = my + ((HidPage.Get_Height() > 400) ? ty : 0);
+			int cdx = hx - (sx + sw / 2), cdy = hy - (sy + sh / 2);
+			bool hov = Is_Counterstrike_Installed() && (cdx * cdx + cdy * cdy <= 54 * 54);
+			if (hov != wh) {
+				unsigned char lut[256];
+				int border_col = 123, best_b = 999999;
+				for (int i = 0; i < 256; ++i) {
+					int r = CCPalette[i].Red_Component(), g = CCPalette[i].Green_Component(), b = CCPalette[i].Blue_Component();
+					if (i > 0 && i < 255) {
+						int db_r = (r - 24)*(r - 24) + g*g*2 + b*b*2;
+						if (db_r < best_b) { best_b = db_r; border_col = i; }
+					}
+					int lum = r + g + b;
+					int tr, tg, tb;
+					if (lum < 65) {
+						tr = r >> 1; tg = g >> 1; tb = b >> 1;
+					} else {
+						tr = r + 10 + (r >> 3); if (tr > 63) tr = 63;
+						tg = g + 6 + (g >> 3);  if (tg > 63) tg = 63;
+						tb = b + 2;             if (tb > 63) tb = 63;
+					}
+					int best_i = i, best_d = 999999;
+					for (int j = 1; j < 255; ++j) {
+						int dr = CCPalette[j].Red_Component() - tr;
+						int dg = CCPalette[j].Green_Component() - tg;
+						int db = CCPalette[j].Blue_Component() - tb;
+						int d = dr*dr + dg*dg + db*db;
+						if (d < best_d) { best_d = d; best_i = j; }
+					}
+					lut[i] = (unsigned char)best_i;
+				}
+				Hide_Mouse();
+				if (HidPage.Lock()) {
+					unsigned char *b = (unsigned char *)HidPage.Get_Offset(); int pitch = HidPage.Get_Pitch() + HidPage.Get_Width();
+					for (int y = 0; y < sh; ++y) {
+						unsigned char *r = b + (sy+y)*pitch + sx;
+						if (hov) {
+							memcpy(&bak[y*sw], r, sw);
+							for (int x = 0; x < sw; ++x) {
+								int dx = x - (sw / 2), dy = y - (sh / 2);
+								int d2 = dx * dx + dy * dy;
+								if (d2 <= 2704) r[x] = lut[r[x]];
+							}
+						} else if (hb) memcpy(r, &bak[y*sw], sw);
+					}
+					if (hov) hb = true; HidPage.Unlock(); HidPage.Blit(SeenPage);
+				}
+				Show_Mouse(); wh = hov;
+			}
+		}
+#endif
 		/*
 		**	Get and process player input.
 		*/
@@ -1126,7 +1183,7 @@ int Main_Menu(unsigned long )
 			if (Is_Counterstrike_Installed() == true)
 				{
 			#endif
-				if ((Keyboard->Down(KN_LSHIFT) || Keyboard->Down(KN_RSHIFT)) && Coordinates_In_Region(Keyboard->MouseQX, Keyboard->MouseQY, 260*RESFACTOR, 0, 320*RESFACTOR, 50*RESFACTOR))  {
+				if (Coordinates_In_Region(Keyboard->MouseQX - ((ScreenWidth > 640) ? (ScreenWidth - 640) / 2 : 0), Keyboard->MouseQY - ((ScreenHeight > 400) ? (ScreenHeight - 400) / 2 : 0), 502, 0, 622, 112))  {
 					AntsEnabled = true;
 					process = false;
 #ifdef FIXIT_VERSION_3
