@@ -2887,6 +2887,8 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn)
 
 			if (VQA_Open(vqa, fullname, &AnimControl) == 0) {
 				Brokeout = false;
+				extern long MovieStartTick;
+				MovieStartTick = TickCount;
 				#ifdef WIN32
 				//Suspend_Audio_Thread();
 				#ifdef MOVIE640
@@ -3700,6 +3702,7 @@ void VQA_PauseAudio(void);
 
 extern GraphicBufferClass VQ640;
 extern bool IsVQ640;
+long MovieStartTick = 0;
 long VQ_Call_Back(unsigned char *, long )
 {
 	Call_Back();
@@ -3723,7 +3726,8 @@ long VQ_Call_Back(unsigned char *, long )
 #endif
 	Call_Back();
 
-	if ((key & 0xFF) == KN_ESC || (key & 0xFF) == KN_SPACE || (key & 0xFF) == KN_LMOUSE) {
+	bool allow_mouse_skip = (TickCount - MovieStartTick) >= 21;
+	if ((key & 0xFF) == KN_ESC || (key & 0xFF) == KN_SPACE || (allow_mouse_skip && (key & 0xFF) == KN_LMOUSE)) {
 		Keyboard->Clear();
 		Brokeout = true;
 		return(true);

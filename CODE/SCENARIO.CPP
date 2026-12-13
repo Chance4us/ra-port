@@ -780,20 +780,23 @@ void Do_Win(void)
 		/*
 		**	Announce win to player.
 		*/
-		Set_Logic_Page(SeenBuff);
 		Map.Flag_To_Redraw (true);
 		Map.Render();
+		Set_Logic_Page(HidPage);
 #ifdef WIN32
 		Fancy_Text_Print(TXT_SCENARIO_WON, x, 90*RESFACTOR, &ColorRemaps[PCOLOR_RED], TBLACK, TPF_CENTER|TPF_VCR|TPF_USE_GRAD_PAL|TPF_DROPSHADOW);
 #else
 		Fancy_Text_Print(TXT_MISSION, x, 90*RESFACTOR, &ColorRemaps[PCOLOR_RED], TBLACK, TPF_CENTER|TPF_VCR|TPF_USE_GRAD_PAL|TPF_DROPSHADOW);
 		Fancy_Text_Print(TXT_HACKHACK, x, 110*RESFACTOR, &ColorRemaps[PCOLOR_RED], TBLACK, TPF_CENTER|TPF_VCR|TPF_USE_GRAD_PAL|TPF_DROPSHADOW);
 #endif
+		HidPage.Blit(SeenPage);
+		Set_Logic_Page(SeenBuff);
 		CountDownTimer = TIMER_SECOND * 3;
 		while (Is_Speaking()) {};
 		Speak(VOX_ACCOMPLISHED);
 		while (CountDownTimer || Is_Speaking()) {
 			Call_Back();
+			HidPage.Blit(SeenPage);
 		}
 	}
 
@@ -1046,13 +1049,18 @@ void Do_Lose(void)
 	/*
 	**	Announce win to player.
 	*/
-	Set_Logic_Page(SeenBuff);
+	Map.Flag_To_Redraw(true);
+	Map.Render();
+	Set_Logic_Page(HidPage);
 	Fancy_Text_Print(TXT_SCENARIO_LOST, x, 90*RESFACTOR, &ColorRemaps[PCOLOR_RED], TBLACK, TPF_CENTER|TPF_VCR|TPF_USE_GRAD_PAL|TPF_DROPSHADOW);
+	HidPage.Blit(SeenPage);
+	Set_Logic_Page(SeenBuff);
 	CountDownTimer = TIMER_SECOND * 3;
 	while (Is_Speaking()) {};
 	Speak(VOX_FAIL);
 	while (CountDownTimer || Is_Speaking()) {
 		Call_Back();
+		HidPage.Blit(SeenPage);
 	}
 
 	/*
