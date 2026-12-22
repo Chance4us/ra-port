@@ -1,1 +1,0 @@
-/home/user/Games/ra1/birchcode/ra-port/VQ/INCLUDE/WWLIB32/MCGAPRIM.H

@@ -60,3 +60,4 @@ HALLFAME.*
 *.swo
 .worktrees/
 docs/superpowers/
+build-linux/
