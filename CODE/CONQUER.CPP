@@ -4318,13 +4318,42 @@ typedef enum {
 
 bool Force_CD_Available( int cd_desired )				//	ajw
 {
-	if (cd_desired == -2 || cd_desired == 0 || cd_desired == 1 ||
+	static int _last = -1;
+	if (cd_desired == 0 || cd_desired == 1) {
+		if (_last != cd_desired) {
+			_last = cd_desired;
+			CCFileClass::Set_CD_Drive(cd_desired == 1 ? 3 : 2);
+			CCFileClass::Clear_Search_Drives();
+			CCFileClass::Add_Search_Drive(cd_desired == 1 ? (char *)"D:\\" : (char *)"C:\\");
+			CCFileClass::Refresh_Search_Drives();
+
+			if (MoviesMix) { delete MoviesMix; MoviesMix = NULL; }
+			if (GeneralMix) { delete GeneralMix; GeneralMix = NULL; }
+			if (ScoreMix) { delete ScoreMix; ScoreMix = NULL; }
+			if (MainMix) { delete MainMix; MainMix = NULL; }
+
+			MainMix = new MFCD("MAIN.MIX", &FastKey);
+			assert(MainMix != NULL);
+			const char *movies_name = (cd_desired == 1) ? "MOVIES2.MIX" : "MOVIES1.MIX";
+			if (CCFileClass(movies_name).Is_Available()) {
+				MoviesMix = new MFCD(movies_name, &FastKey);
+			} else if (CCFileClass("MOVIES1.MIX").Is_Available()) {
+				MoviesMix = new MFCD("MOVIES1.MIX", &FastKey);
+			} else if (CCFileClass("MOVIES2.MIX").Is_Available()) {
+				MoviesMix = new MFCD("MOVIES2.MIX", &FastKey);
+			}
+			GeneralMix = new MFCD("GENERAL.MIX", &FastKey);
+			ScoreMix = new MFCD("SCORES.MIX", &FastKey);
+			ThemeClass::Scan();
+		}
+		return true;
+	}
+	if (cd_desired == -2 ||
 	    (cd_desired == 2 && Is_Counterstrike_Installed()) ||
 	    (cd_desired == 3 && Is_Aftermath_Installed()) ||
 	    cd_desired == 4) {
 		return true;
 	}
-	static int _last = -1;
 	static void *font;
 #ifdef FRENCH
 	static char * _cd_name[] = {
