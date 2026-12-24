@@ -320,34 +320,21 @@ bool FootClass::Basic_Path(void)
 			**	failure, then try a more severe path method until the
 			**	maximum severity is reached.
 			*/
-			/*
-			**	Fast reachability pre-check at maxtype to avoid 5x redundant
-			**	full-map A* searches when the destination is completely blocked.
-			*/
-			bool reachable = true;
-			if (PathThreshhold < maxtype) {
-				path = Find_Path(cell, &workpath1[0], ARRAY_SIZE(workpath1), maxtype);
-				if (!path || !path->Cost) {
-					reachable = false;
+			for (;;) {
+				path = Find_Path(cell, &workpath1[0], ARRAY_SIZE(workpath1), PathThreshhold);
+				if (path && path->Cost) {
+					memcpy(&path1, path, sizeof(path1));
+					found1 = true;
+					break;
 				}
-			}
-			if (reachable) {
-				for (;;) {
-					path = Find_Path(cell, &workpath1[0], ARRAY_SIZE(workpath1), PathThreshhold);
-					if (path && path->Cost) {
-						memcpy(&path1, path, sizeof(path1));
-						found1 = true;
-						break;
-					}
 
-					/*
-					**	A valid path was not found. Try the next greater path severity
-					**	level if the severity can be increased. If not, then consider this
-					**	a total failure.
-					*/
-					PathThreshhold++;
-					if (PathThreshhold > maxtype) break;
-				}
+				/*
+				**	A valid path was not found. Try the next greater path severity
+				**	level if the severity can be increased. If not, then consider this
+				**	a total failure.
+				*/
+				PathThreshhold++;
+				if (PathThreshhold > maxtype) break;
 			}
 
 #ifdef NEVER
@@ -400,11 +387,8 @@ bool FootClass::Basic_Path(void)
 			Mark(MARK_DOWN);
 		}
 
-		if (Path[0] != FACING_NONE) {
-			PathDelay = Rule.PathDelay * TICKS_PER_MINUTE;
-			return(true);
-		}
-		PathDelay = (!House->IsHuman) ? (TICKS_PER_SECOND * 3) : (Rule.PathDelay * TICKS_PER_MINUTE);
+		PathDelay = Rule.PathDelay * TICKS_PER_MINUTE;
+		if (Path[0] != FACING_NONE) return(true);
 
 		/*
 		**	If a basic path couldn't be determined, then abort the navigation process.
