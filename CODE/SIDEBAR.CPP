@@ -150,6 +150,11 @@ SidebarClass::SidebarClass(NoInitClass const & x) : PowerClass(x)
  * HISTORY:                                                                                    *
  *   10/28/94   JLB : Created.                                                                 *
  *=============================================================================================*/
+int SidebarClass::Visible_Slots(void)
+{
+	return (SeenBuff.Get_Height() >= 480) ? StripClass::MAX_VISIBLE : 4;
+}
+
 void SidebarClass::One_Time(void)
 {
 	PowerClass::One_Time();
@@ -163,7 +168,7 @@ void SidebarClass::One_Time(void)
 	WindowList[WINDOW_SIDEBAR][WINDOWX] = sidebar_x + (8 * RESFACTOR);
 	WindowList[WINDOW_SIDEBAR][WINDOWY] = (SIDE_Y + 1 + TOP_HEIGHT) * RESFACTOR;
 	WindowList[WINDOW_SIDEBAR][WINDOWWIDTH] = (SIDE_WIDTH) * RESFACTOR;
-	WindowList[WINDOW_SIDEBAR][WINDOWHEIGHT] = (StripClass::MAX_VISIBLE * StripClass::OBJECT_HEIGHT) * RESFACTOR;
+	WindowList[WINDOW_SIDEBAR][WINDOWHEIGHT] = (Visible_Slots() * StripClass::OBJECT_HEIGHT) * RESFACTOR;
 //	WindowList[WINDOW_SIDEBAR][WINDOWHEIGHT] = (StripClass::MAX_VISIBLE * StripClass::OBJECT_HEIGHT-1) * RESFACTOR;
 
 	/*
@@ -688,8 +693,10 @@ void SidebarClass::Draw_It(bool complete)
 
 	BStart(BENCH_SIDEBAR);
 
-	if (IsSidebarActive && (IsToRedraw || complete) && !Debug_Map) {
+	bool redraw_sidebar = (IsToRedraw || complete);
+	if (IsSidebarActive && redraw_sidebar && !Debug_Map) {
 		IsToRedraw = false;
+		WindowList[WINDOW_SIDEBAR][WINDOWHEIGHT] = (Visible_Slots() * StripClass::OBJECT_HEIGHT) * RESFACTOR;
 
 		if (LogicPage->Lock()) {
 			/*
@@ -702,10 +709,13 @@ void SidebarClass::Draw_It(bool complete)
 			*/
 			CC_Draw_Shape(SidebarShape, 0, RadX, 8*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
 			CC_Draw_Shape(SidebarMiddleShape, shape, RadX, (8+80)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
-			// Extend sidebar frame for 6 slots, then re-render PowerClass on top so no mid-bar cap from SidebarBottomShape remains
-			CC_Draw_Shape(SidebarMiddleShape, shape, RadX, (8+80)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
-			CC_Draw_Shape(SidebarBottomShape, shape, RadX, (8+80+50)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
-			CC_Draw_Shape(SidebarBottomShape, shape, RadX, (8+80+50+48)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
+			if (Visible_Slots() > 4) {
+				CC_Draw_Shape(SidebarMiddleShape, shape, RadX, (8+80)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
+				CC_Draw_Shape(SidebarBottomShape, shape, RadX, (8+80+50)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
+				CC_Draw_Shape(SidebarBottomShape, shape, RadX, (8+80+50+48)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
+			} else {
+				CC_Draw_Shape(SidebarBottomShape, shape, RadX, (8+80+50)*RESFACTOR, WINDOW_MAIN, SHAPE_WIN_REL);
+			}
 			PowerClass::Draw_It(true);
 
 			Repair.Draw_Me(true);
@@ -719,14 +729,14 @@ void SidebarClass::Draw_It(bool complete)
 	**	Draw the side strip elements by calling their respective draw functions.
 	*/
 	if (IsSidebarActive) {
-		if (Column[0].IsToRedraw || Column[1].IsToRedraw) {
+		if (redraw_sidebar || Column[0].IsToRedraw || Column[1].IsToRedraw) {
 			Column[0].IsToRedraw = true;
 			Column[1].IsToRedraw = true;
 		}
-		Column[0].Draw_It(complete);
-		Column[1].Draw_It(complete);
+		Column[0].Draw_It(redraw_sidebar);
+		Column[1].Draw_It(redraw_sidebar);
 
-		if (complete || IsToRedraw) {
+		if (redraw_sidebar) {
 			Repair.Draw_Me(true);
 			Upgrade.Draw_Me(true);
 			Zoom.Draw_Me(true);
@@ -1128,7 +1138,7 @@ void SidebarClass::StripClass::Init_IO(int id)
 	UpButton[ID].IsSticky = true;
 	UpButton[ID].ID = BUTTON_UP+id;
 	UpButton[ID].X = X+(UP_X_OFFSET * RESFACTOR);
-	UpButton[ID].Y = Y+(UP_Y_OFFSET * RESFACTOR);
+	UpButton[ID].Y = Y+(((SidebarClass::Visible_Slots() * OBJECT_HEIGHT) + 2) * RESFACTOR);
 
 #if (FRENCH)
 #ifdef WIN32
@@ -1143,7 +1153,7 @@ void SidebarClass::StripClass::Init_IO(int id)
 	DownButton[ID].IsSticky = true;
 	DownButton[ID].ID = BUTTON_DOWN+id;
 	DownButton[ID].X = X+(DOWN_X_OFFSET * RESFACTOR);
-	DownButton[ID].Y = Y+(DOWN_Y_OFFSET * RESFACTOR);
+	DownButton[ID].Y = Y+(((SidebarClass::Visible_Slots() * OBJECT_HEIGHT) + 2) * RESFACTOR);
 
 	/*
 	** Buttons are in a slightly different position in the new sidebar
@@ -1267,7 +1277,7 @@ void SidebarClass::StripClass::Activate(void)
 	DownButton[ID].Zap();
 	Map.Add_A_Button(DownButton[ID]);
 
-	for (int index = 0; index < MAX_VISIBLE; index++) {
+	for (int index = 0; index < SidebarClass::Visible_Slots(); index++) {
 		SelectButton[ID][index].Zap();
 		Map.Add_A_Button(SelectButton[ID][index]);
 	}
@@ -1361,7 +1371,7 @@ bool SidebarClass::StripClass::Scroll(bool up)
 		if (!TopIndex) return(false);
 		Scroller--;
 	} else {
-		if (TopIndex+MAX_VISIBLE >= BuildableCount) return(false);
+		if (TopIndex+SidebarClass::Visible_Slots() >= BuildableCount) return(false);
 		Scroller++;
 	}
 	return(true);
@@ -1438,7 +1448,7 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, int , int )
 	**	logic handler. This might result in up or down scrolling.
 	*/
 	if (!IsScrolling && Scroller) {
-		if (BuildableCount <= MAX_VISIBLE) {
+		if (BuildableCount <= SidebarClass::Visible_Slots()) {
 			Scroller = 0;
 		} else {
 
@@ -1459,7 +1469,7 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, int , int )
 				}
 
 			} else {
-				if (TopIndex+MAX_VISIBLE >= BuildableCount) {
+				if (TopIndex+SidebarClass::Visible_Slots() >= BuildableCount) {
 					Scroller = 0;
 				} else {
 					Scroller--;
@@ -1596,8 +1606,10 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 		/*
 		** New sidebar needs to be drawn not filled
 		*/
-		if (BuildableCount < MAX_VISIBLE) {
+		int visible = SidebarClass::Visible_Slots();
+		if (BuildableCount < visible) {
 			CC_Draw_Shape(LogoShapes, ID,	X+(2*RESFACTOR),	Y,	WINDOW_MAIN, SHAPE_WIN_REL|SHAPE_NORMAL,	0);
+			if (visible > 4) {
 			int old_x = WindowList[WINDOW_SIDEBAR][WINDOWX];
 			int old_y = WindowList[WINDOW_SIDEBAR][WINDOWY];
 			int old_w = WindowList[WINDOW_SIDEBAR][WINDOWWIDTH];
@@ -1613,6 +1625,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 			WindowList[WINDOW_SIDEBAR][WINDOWY] = old_y;
 			WindowList[WINDOW_SIDEBAR][WINDOWWIDTH] = old_w;
 			WindowList[WINDOW_SIDEBAR][WINDOWHEIGHT] = old_h;
+			}
 		}
 
 		/*
@@ -1625,7 +1638,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 		**	Loop through all the buildable objects that are visible in the strip and render
 		**	them. Their Y offset may be adjusted if the strip is in the process of scrolling.
 		*/
-		for (int i = 0; i < MAX_VISIBLE + (IsScrolling ? 1 : 0); i++) {
+		for (int i = 0; i < visible + (IsScrolling ? 1 : 0); i++) {
 			bool production;
 			bool completed;
 			int  stage;

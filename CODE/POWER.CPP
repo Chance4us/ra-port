@@ -152,6 +152,7 @@ void PowerClass::Draw_It(bool complete)
 				CC_Draw_Shape(PowerBarShape, 0, RadX, 88 * RESFACTOR, WINDOW_MAIN, flags | SHAPE_NORMAL | SHAPE_WIN_REL, remap);
 
 #ifdef WIN32
+				if (SidebarClass::Visible_Slots() > 4) {
 				// Cache the bottom-most straight rectangular section of Frame 0 (32px / 16*RESFACTOR lower: Y=46..56)
 				int strip_w = 12 * RESFACTOR;
 				int strip_h = 10 * RESFACTOR;
@@ -177,6 +178,9 @@ void PowerClass::Draw_It(bool complete)
 					}
 				}
 				CC_Draw_Shape(PowerBarShape, 1, RadX, (88 * RESFACTOR) + ((56+48)*RESFACTOR), WINDOW_MAIN, flags | SHAPE_NORMAL | SHAPE_WIN_REL, remap);
+				} else {
+					CC_Draw_Shape(PowerBarShape, 1, RadX, (88 * RESFACTOR) + (56*RESFACTOR), WINDOW_MAIN, flags | SHAPE_NORMAL | SHAPE_WIN_REL, remap);
+				}
 #endif
 				/*
 				**	Determine how much the power production exceeds or falls short
@@ -188,7 +192,7 @@ void PowerClass::Draw_It(bool complete)
 				power_height = Bound(power_height, 0, POWER_HEIGHT - 2);
 				drain_height = Bound(drain_height, 0, POWER_HEIGHT - 2);
 
-				bottom = ((175 + 48) * RESFACTOR) + 1;
+				bottom = (SidebarClass::Visible_Slots() > 4) ? (((175 + 48) * RESFACTOR) + 1) : ((175 * RESFACTOR) + 1);
 
 				/*
 				**	Draw the power output graphic on top of the power bar framework.
