@@ -2684,9 +2684,9 @@ void DisplayClass::Select_These(COORDINATE coord1, COORDINATE coord2)
 
 	/*
 	**	Sweep through all ground layer objects and select the ones within the
-	**	bounding box.
+	**	bounding box. Keep existing selection if the box contains no units.
 	*/
-	Unselect_All();
+	bool cleared = false;
 	AllowVoice = true;
 	for (int index = 0; index < Layer[LAYER_GROUND].Count(); index++) {
 		ObjectClass * obj = Layer[LAYER_GROUND][index];
@@ -2703,6 +2703,10 @@ void DisplayClass::Select_These(COORDINATE coord1, COORDINATE coord2)
 				obj->Class_Of().IsSelectable &&
 				obj->What_Am_I() != RTTI_BUILDING &&
 				x >= x1 && x <= x2 && y >= y1 && y <= y2) {
+			if (!cleared) {
+				Unselect_All();
+				cleared = true;
+			}
 			if (obj->Select()) {
 				AllowVoice = false;
 			}
@@ -2727,6 +2731,10 @@ void DisplayClass::Select_These(COORDINATE coord1, COORDINATE coord2)
 				!aircraft->IsSelected &&
 				x >= x1 && x <= x2 && y >= y1 && y <= y2) {
 
+			if (!cleared) {
+				Unselect_All();
+				cleared = true;
+			}
 			if (aircraft->Select()) {
 				AllowVoice = false;
 			}
