@@ -648,7 +648,13 @@ void LoadOptionsClass::Fill_List(ListClass * list)
 			if (!ok) {
 				strcpy(fdata->Descr, Text_String(TXT_OLD_GAME));
 			} else {
-				if (house == HOUSE_USSR || house == HOUSE_UKRAINE) {
+				if (house >= HOUSE_MULTI1 && house <= HOUSE_MULTI8) {
+#ifdef WIN32
+					sprintf(fdata->Descr, "(Skirmish) ");
+#else
+					sprintf(fdata->Descr, "(S) ");
+#endif
+				} else if (house == HOUSE_USSR || house == HOUSE_UKRAINE) {
 #ifdef WIN32
 					sprintf(fdata->Descr, "(%s) ", Text_String(TXT_SOVIET));
 #else
