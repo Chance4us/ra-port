@@ -7,6 +7,7 @@
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <sys/time.h>
+#include <time.h>
 #include <termios.h>
 #include <unistd.h>
 
@@ -65,6 +66,13 @@ static void fill_find_result(find_t *result, std::string const &directory, std::
 		result->attrib = S_ISDIR(st.st_mode) ? _A_SUBDIR : _A_ARCH;
 		if ((st.st_mode & S_IWUSR) == 0) {
 			result->attrib |= _A_RDONLY;
+		}
+		struct tm tm_buf;
+		if (localtime_r(&st.st_mtime, &tm_buf) != NULL) {
+			int year = tm_buf.tm_year + 1900;
+			if (year < 1980) year = 1980;
+			result->wr_date = static_cast<unsigned>(((year - 1980) << 9) | ((tm_buf.tm_mon + 1) << 5) | tm_buf.tm_mday);
+			result->wr_time = static_cast<unsigned>((tm_buf.tm_hour << 11) | (tm_buf.tm_min << 5) | (tm_buf.tm_sec / 2));
 		}
 	}
 }
