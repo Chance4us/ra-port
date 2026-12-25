@@ -369,9 +369,11 @@ int LoadOptionsClass::Process(void)
 //					timer.Start();
 					timer = TICKS_PER_SECOND*4;
 
+					PaletteClass saved_palette = PaletteClass::CurrentPalette;
 					WWMessageBox().Process(TXT_LOADING, TXT_NONE);
 					Theme.Fade_Out();
 					rc = Load_Game(game_num);
+					saved_palette.Set();
 
 					/*
 					** Make sure the message says on the screen at least 1 second
