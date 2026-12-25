@@ -2683,6 +2683,43 @@ void DisplayClass::Select_These(COORDINATE coord1, COORDINATE coord2)
 	}
 
 	/*
+	**	Check if the bounding box contains at least one selectable unit
+	**	that is not already part of the current selection.
+	*/
+	bool has_new_unit = false;
+	for (int index = 0; index < Layer[LAYER_GROUND].Count() && !has_new_unit; index++) {
+		ObjectClass * obj = Layer[LAYER_GROUND][index];
+		COORDINATE ocoord = obj->Center_Coord();
+		int x = Coord_X(ocoord);
+		int y = Coord_Y(ocoord);
+		HouseClass * hptr = HouseClass::As_Pointer(obj->Owner());
+		if (	(hptr != NULL && hptr->IsPlayerControl) &&
+				obj->Class_Of().IsSelectable &&
+				obj->What_Am_I() != RTTI_BUILDING &&
+				!obj->IsSelected &&
+				x >= x1 && x <= x2 && y >= y1 && y <= y2) {
+			has_new_unit = true;
+		}
+	}
+	for (int air_index = 0; air_index < Aircraft.Count() && !has_new_unit; air_index++) {
+		AircraftClass * aircraft = Aircraft.Ptr(air_index);
+		COORDINATE ocoord = aircraft->Center_Coord();
+		int x = Coord_X(ocoord);
+		int y = Coord_Y(ocoord);
+		if (	aircraft->House->IsPlayerControl &&
+				aircraft->Class->IsSelectable &&
+				!aircraft->IsSelected &&
+				x >= x1 && x <= x2 && y >= y1 && y <= y2) {
+			has_new_unit = true;
+		}
+	}
+
+	if (!has_new_unit) {
+		AllowVoice = true;
+		return;
+	}
+
+	/*
 	**	Sweep through all ground layer objects and select the ones within the
 	**	bounding box.
 	*/
