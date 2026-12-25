@@ -748,6 +748,8 @@ static bool mac_sdl_set_mode(int *width, int *height, bool allow_widescreen)
 			MacLegacyViewport = *width > 640;
 			SDL_Log("Red Alert widescreen mode=%dx%d desktop=%dx%d@%dHz", *width, *height, display.w, display.h, display.refresh_rate);
 		}
+	} else if (allow_widescreen && *width == 640 && *height == 400) {
+		MacLegacyViewport = false;
 	}
 	int selected_width = *width;
 	int selected_height = *height;

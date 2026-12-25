@@ -435,8 +435,10 @@ int Do_Menu(char const ** strings, bool )
  * HISTORY:                                                                *
  *   05/17/1995 BRR : Created.                                             *
  *=========================================================================*/
-static void Main_Menu_Options_Dialog(void)
+static bool Main_Menu_Options_Dialog(void)
 {
+	bool video_changed = false;
+reopen_options:
 	Options.Fullscreen = MacSDL_GetFullscreen();
 
 	int d_dialog_w = 296 * RESFACTOR;
@@ -566,6 +568,39 @@ static void Main_Menu_Options_Dialog(void)
 		} else if (input == (108 | KN_BUTTON)) {
 			Options.Widescreen = !Options.Widescreen;
 			Options.Save_Settings();
+			{
+				extern void Load_Title_Page(bool visible);
+				PaletteClass saved_pal = PaletteClass::CurrentPalette;
+				Hide_Mouse();
+				ScreenWidth = 640;
+				ScreenHeight = 400;
+				if (Set_Video_Mode(MainWindow, ScreenWidth, ScreenHeight, 8)) {
+					VisiblePage.Un_Init();
+					HiddenPage.Un_Init();
+					VisiblePage.Init(ScreenWidth, ScreenHeight, NULL, 0, (GBC_Enum)(GBC_VISIBLE|GBC_VIDEOMEM));
+					HiddenPage.Init(ScreenWidth, ScreenHeight, NULL, 0, (GBC_Enum)GBC_VIDEOMEM);
+					VisiblePage.Attach_DD_Surface(&HiddenPage);
+					SeenBuff.Attach(&VisiblePage, 0, 0, ScreenWidth, ScreenHeight);
+					HidPage.Attach(&HiddenPage, 0, 0, ScreenWidth, ScreenHeight);
+					Options.Adjust_Variables_For_Resolution();
+					WindowList[0][WINDOWWIDTH] = SeenBuff.Get_Width();
+					WindowList[0][WINDOWHEIGHT] = SeenBuff.Get_Height();
+					WindowList[WINDOW_MAIN][WINDOWWIDTH] = SeenBuff.Get_Width();
+					WindowList[WINDOW_MAIN][WINDOWHEIGHT] = SeenBuff.Get_Height();
+					WindowList[WINDOW_EDITOR][WINDOWWIDTH] = SeenBuff.Get_Width();
+					WindowList[WINDOW_EDITOR][WINDOWHEIGHT] = SeenBuff.Get_Height();
+					Set_Logic_Page(SeenBuff);
+					saved_pal.Set();
+					MacSDL_SetLegacyViewport(Options.Widescreen);
+					Load_Title_Page(true);
+					Map.One_Time();
+					video_changed = true;
+				}
+				Show_Mouse();
+			}
+			if (video_changed) {
+				goto reopen_options;
+			}
 			display = true;
 		} else if (input == (109 | KN_BUTTON)) {
 			Options.AftermathMaps = !Options.AftermathMaps;
@@ -584,10 +619,12 @@ static void Main_Menu_Options_Dialog(void)
 			process = false;
 		}
 	}
+	return video_changed;
 }
 
 int Main_Menu(unsigned long )
 {
+menu_restart:
 	/*
 	**	Dialog & button dimensions
 	*/
@@ -1075,7 +1112,9 @@ int Main_Menu(unsigned long )
 				break;
 
 			case (BUTTON_OPTIONS | KN_BUTTON):
-				Main_Menu_Options_Dialog();
+				if (Main_Menu_Options_Dialog()) {
+					goto menu_restart;
+				}
 				display = true;
 				break;
 
