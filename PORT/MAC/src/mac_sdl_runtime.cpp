@@ -20,6 +20,7 @@
 static SDL_Window *MacWindow = 0;
 static SDL_Renderer *MacRenderer = 0;
 static SDL_Texture *MacTexture = 0;
+static SDL_Texture *MacSharpTexture = 0;
 static uint32_t *MacFrame = 0;
 static int MacFramePixels = 0;
 static int MacWidth = 0;
@@ -667,6 +668,10 @@ static void mobile_maybe_send_long_press(void)
 static void mac_destroy_video_objects(void)
 {
 	RA_CRTGL_Shutdown();
+	if (MacSharpTexture) {
+		SDL_DestroyTexture(MacSharpTexture);
+		MacSharpTexture = 0;
+	}
 	if (MacTexture) {
 		SDL_DestroyTexture(MacTexture);
 		MacTexture = 0;
@@ -822,7 +827,13 @@ static bool mac_sdl_set_mode(int *width, int *height, bool allow_widescreen)
 		SDL_Log("Red Alert renderer=%s flags=0x%08x", renderer_info.name ? renderer_info.name : "(unknown)", renderer_info.flags);
 	}
 	SDL_SetRenderDrawColor(MacRenderer, 0, 0, 0, 255);
+	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
 	MacTexture = SDL_CreateTexture(MacRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, selected_width, selected_height);
+	if (selected_width == 640 && selected_height == 400) {
+		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
+		MacSharpTexture = SDL_CreateTexture(MacRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, 640 * 3, 400 * 3);
+		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
+	}
 	return MacTexture != 0;
 }
 
@@ -1233,8 +1244,16 @@ void MacSDL_Present8(unsigned char const *pixels, int width, int height, int pit
 		return;
 	}
 	SDL_SetRenderDrawColor(MacRenderer, 0, 0, 0, 255);
-	SDL_RenderClear(MacRenderer);
-	SDL_RenderCopy(MacRenderer, MacTexture, &source, &destination);
+	if (MacSharpTexture && content_width == 640 && height == 400 && SDL_SetRenderTarget(MacRenderer, MacSharpTexture) == 0) {
+		SDL_RenderClear(MacRenderer);
+		SDL_RenderCopy(MacRenderer, MacTexture, &source, 0);
+		SDL_SetRenderTarget(MacRenderer, 0);
+		SDL_RenderClear(MacRenderer);
+		SDL_RenderCopy(MacRenderer, MacSharpTexture, 0, &destination);
+	} else {
+		SDL_RenderClear(MacRenderer);
+		SDL_RenderCopy(MacRenderer, MacTexture, &source, &destination);
+	}
 	SDL_RenderPresent(MacRenderer);
 	MacPresenting = false;
 }
