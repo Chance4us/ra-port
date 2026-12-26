@@ -442,7 +442,7 @@ reopen_options:
 	Options.Fullscreen = MacSDL_GetFullscreen();
 
 	int d_dialog_w = 296 * RESFACTOR;
-	int d_dialog_h = 152 * RESFACTOR;
+	int d_dialog_h = 170 * RESFACTOR;
 	int d_dialog_x = (SeenBuff.Get_Width() - d_dialog_w) / 2;
 	int d_dialog_y = (SeenBuff.Get_Height() - d_dialog_h) / 2;
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);
@@ -456,6 +456,7 @@ reopen_options:
 	int row3_y = row2_y + (18 * RESFACTOR);
 	int row4_y = row3_y + (18 * RESFACTOR);
 	int row5_y = row4_y + (18 * RESFACTOR);
+	int row6_y = row5_y + (18 * RESFACTOR);
 
 	char skip_label[64];
 	char ai108_label[64];
@@ -467,6 +468,7 @@ reopen_options:
 	char ws_label[64];
 	char amm_label[64];
 	char csm_label[64];
+	char sel_label[64];
 
 	TextButtonClass skip_btn(101, skip_label, TPF_BUTTON, col1_x, row1_y, btn_w, btn_h);
 	TextButtonClass ai108_btn(102, ai108_label, TPF_BUTTON, col1_x, row2_y, btn_w, btn_h);
@@ -479,6 +481,7 @@ reopen_options:
 	TextButtonClass csm_btn(110, csm_label, TPF_BUTTON, col2_x, row3_y, btn_w, btn_h);
 	TextButtonClass fs_btn(107, fs_label, TPF_BUTTON, col2_x, row4_y, btn_w, btn_h);
 	TextButtonClass ws_btn(108, ws_label, TPF_BUTTON, col2_x, row5_y, btn_w, btn_h);
+	TextButtonClass sel_btn(112, sel_label, TPF_BUTTON, col1_x, row6_y, btn_w, btn_h);
 
 	int d_ok_w = 48 * RESFACTOR;
 	int d_ok_h = 10 * RESFACTOR;
@@ -494,6 +497,7 @@ reopen_options:
 	csm_btn.Add_Tail(*commands);
 	fs_btn.Add_Tail(*commands);
 	ws_btn.Add_Tail(*commands);
+	sel_btn.Add_Tail(*commands);
 	ok_btn.Add_Tail(*commands);
 
 	bool display = true;
@@ -512,6 +516,9 @@ reopen_options:
 			strcpy(csm_label, Options.CounterstrikeMaps ? "[X] Counterstrike Maps" : "[  ] Counterstrike Maps");
 			strcpy(fs_label, Options.Fullscreen ? "[X] Fullscreen" : "[  ] Fullscreen");
 			strcpy(ws_label, Options.Widescreen ? "[X] Widescreen" : "[  ] Widescreen");
+			if (Options.SelectionMode == 0) strcpy(sel_label, "Auswahl: Original");
+			else if (Options.SelectionMode == 1) strcpy(sel_label, "Auswahl: Leer-Schutz");
+			else strcpy(sel_label, "Auswahl: Smart-Schutz");
 			Hide_Mouse();
 			Set_Logic_Page(HidPage);
 			Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
@@ -607,6 +614,10 @@ reopen_options:
 			Options.Save_Settings();
 			Session.Free_Scenario_Descriptions();
 			Session.Read_Scenario_Descriptions();
+			display = true;
+		} else if (input == (112 | KN_BUTTON)) {
+			Options.SelectionMode = (Options.SelectionMode + 1) % 3;
+			Options.Save_Settings();
 			display = true;
 		} else if (input == (110 | KN_BUTTON)) {
 			Options.CounterstrikeMaps = !Options.CounterstrikeMaps;

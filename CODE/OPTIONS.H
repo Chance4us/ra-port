@@ -73,6 +73,7 @@ class OptionsClass {
 		bool AftermathUnits;
 		bool Fullscreen;
 		bool Widescreen;
+		int SelectionMode;
 		bool AftermathMaps;
 		bool CounterstrikeMaps;
 
