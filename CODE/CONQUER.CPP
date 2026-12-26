@@ -3240,6 +3240,7 @@ void const * Get_Radar_Icon(void const * shapefile, int shapenum, int frames, in
 	*/
 	int pixel_width  = Get_Build_Frame_Width( shapefile );
 	int pixel_height = Get_Build_Frame_Height( shapefile );
+	if (pixel_width <= 0 || pixel_height <= 0 || pixel_width > 512 || pixel_height > 512) return(NULL);
 
 	/*
 	** Find the width and height in icons, adjust these by half an

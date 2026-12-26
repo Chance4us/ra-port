@@ -1757,6 +1757,7 @@ bool MapClass::Destroy_Bridge_At(CELL cell)
 			int icon = cellptr->TIcon;
 			int w = TemplateTypeClass::As_Reference(ttype).Width;
 			int h = TemplateTypeClass::As_Reference(ttype).Height;
+			if (w <= 0 || h <= 0) return(false);
 
 			cell -= icon % w;
 			cell -= MAP_CELL_W * (icon / w);
@@ -1774,6 +1775,7 @@ bool MapClass::Destroy_Bridge_At(CELL cell)
 			int icon = cellptr->TIcon;
 			int bridge_w = TemplateTypeClass::As_Reference(ttype).Width;
 			int bridge_h = TemplateTypeClass::As_Reference(ttype).Height;
+			if (bridge_w <= 0 || bridge_h <= 0) return(false);
 
 			cell -= icon % bridge_w;
 			cell -= MAP_CELL_W * (icon / bridge_w);
@@ -1829,6 +1831,7 @@ bool MapClass::Destroy_Bridge_At(CELL cell)
 				int icon = cellptr->TIcon;
 				int w = TemplateTypeClass::As_Reference(ttype).Width;
 				int h = TemplateTypeClass::As_Reference(ttype).Height;
+				if (w <= 0 || h <= 0) return(false);
 
 				cell -= icon % w;
 				cell -= MAP_CELL_W * (icon / w);

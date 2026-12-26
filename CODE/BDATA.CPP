@@ -3304,14 +3304,15 @@ void BuildingTypeClass::Init(TheaterType theater)
 			BuildingTypeClass const * classptr = &As_Reference(sindex);
 
 			if (classptr->IsTheater) {
-				_makepath(fullname, NULL, NULL, classptr->Graphic_Name(), Theaters[theater].Suffix);
+				char const * bsuf = (theater >= THEATER_WINTER) ? "TEM" : Theaters[theater].Suffix;
+				_makepath(fullname, NULL, NULL, classptr->Graphic_Name(), bsuf);
 				((void const *&)classptr->ImageData) = MFCD::Retrieve(fullname);
 
 				/*
 				**	Buildup data is probably theater specific as well. Fetch a pointer to the
 				**	data at this time as well.
 				*/
-				sprintf(fullname, "%sMAKE.%s", classptr->Graphic_Name(), Theaters[theater].Suffix);
+				sprintf(fullname, "%sMAKE.%s", classptr->Graphic_Name(), bsuf);
 				((void const *&)classptr->BuildupData) = MFCD::Retrieve(fullname);
 				if (classptr->BuildupData) {
 					int timedelay = 1;

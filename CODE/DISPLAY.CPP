@@ -373,6 +373,8 @@ LastTheater = THEATER_NONE;
 		if (TheaterData != NULL) {
 			delete TheaterData;
 		}
+		static MFCD * FallbackTem = NULL;
+		if (theater >= THEATER_WINTER && FallbackTem == NULL) { FallbackTem = new MFCD("TEMPERAT.MIX", &FastKey); if (FallbackTem) FallbackTem->Cache(); }
 		TheaterData = new MFCD(fullname, &FastKey);
 		assert(TheaterData != NULL);
 
@@ -387,6 +389,9 @@ LastTheater = THEATER_NONE;
 	*/
 	sprintf(fullname, "%s.PAL", Theaters[theater].Root);
 	PaletteClass const * ptr = (PaletteClass *)MFCD::Retrieve(fullname);
+	if (ptr == NULL) {
+		ptr = (PaletteClass *)MFCD::Retrieve("TEMPERAT.PAL");
+	}
 	GamePalette = * ptr;
 
 	OriginalPalette = GamePalette;
@@ -407,13 +412,13 @@ LastTheater = THEATER_NONE;
 
 	Conquer_Build_Translucent_Table(GamePalette, &UShadowColsAir[0], USHADOW_COL_COUNT, UnitShadowAir);
 	memcpy(&UnitShadowAir[256], ColorRemaps[PCOLOR_GOLD].RemapTable, sizeof(ColorRemaps[PCOLOR_GOLD].RemapTable));
-	if (theater == THEATER_SNOW) {
+	if (theater == THEATER_SNOW || theater == THEATER_WINTER) {
 		Conquer_Build_Translucent_Table(GamePalette, &UShadowColsSnow[0], USHADOW_COL_COUNT, UnitShadow);
 	} else {
 		Conquer_Build_Translucent_Table(GamePalette, &UShadowCols[0], USHADOW_COL_COUNT, UnitShadow);
 	}
 
-	if (theater == THEATER_SNOW) {
+	if (theater == THEATER_SNOW || theater == THEATER_WINTER) {
 		Conquer_Build_Fading_Table(GamePalette, FadingShade, BLACK, 75);
 	} else {
 		Conquer_Build_Fading_Table(GamePalette, FadingShade, BLACK, 130);

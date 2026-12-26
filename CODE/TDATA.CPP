@@ -37,7 +37,7 @@ static short const _List111000010110[] = {0, 1, 2, MAP_CELL_W+3, MAP_CELL_W*2+1,
 
 static TerrainTypeClass const Mine(
 	TERRAIN_MINE,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(12,24),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -48,7 +48,7 @@ static TerrainTypeClass const Mine(
 );
 static TerrainTypeClass const Boxes01(
 	TERRAIN_BOXES01,
-	THEATERF_INTERIOR,
+	THEATERF_INTERIOR|THEATERF_CAVE,
 	XYP_COORD(12,24),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -59,7 +59,7 @@ static TerrainTypeClass const Boxes01(
 );
 static TerrainTypeClass const Boxes02(
 	TERRAIN_BOXES02,
-	THEATERF_INTERIOR,
+	THEATERF_INTERIOR|THEATERF_CAVE,
 	XYP_COORD(12,24),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -70,7 +70,7 @@ static TerrainTypeClass const Boxes02(
 );
 static TerrainTypeClass const Boxes03(
 	TERRAIN_BOXES03,
-	THEATERF_INTERIOR,
+	THEATERF_INTERIOR|THEATERF_CAVE,
 	XYP_COORD(12,24),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -81,7 +81,7 @@ static TerrainTypeClass const Boxes03(
 );
 static TerrainTypeClass const Boxes04(
 	TERRAIN_BOXES04,
-	THEATERF_INTERIOR,
+	THEATERF_INTERIOR|THEATERF_CAVE,
 	XYP_COORD(12,24),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -92,7 +92,7 @@ static TerrainTypeClass const Boxes04(
 );
 static TerrainTypeClass const Boxes05(
 	TERRAIN_BOXES05,
-	THEATERF_INTERIOR,
+	THEATERF_INTERIOR|THEATERF_CAVE,
 	XYP_COORD(12,24),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -103,7 +103,7 @@ static TerrainTypeClass const Boxes05(
 );
 static TerrainTypeClass const Boxes06(
 	TERRAIN_BOXES06,
-	THEATERF_INTERIOR,
+	THEATERF_INTERIOR|THEATERF_CAVE,
 	XYP_COORD(12,24),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -114,7 +114,7 @@ static TerrainTypeClass const Boxes06(
 );
 static TerrainTypeClass const Boxes07(
 	TERRAIN_BOXES07,
-	THEATERF_INTERIOR,
+	THEATERF_INTERIOR|THEATERF_CAVE,
 	XYP_COORD(12,24),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -125,7 +125,7 @@ static TerrainTypeClass const Boxes07(
 );
 static TerrainTypeClass const Boxes08(
 	TERRAIN_BOXES08,
-	THEATERF_INTERIOR,
+	THEATERF_INTERIOR|THEATERF_CAVE,
 	XYP_COORD(12,24),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -136,7 +136,7 @@ static TerrainTypeClass const Boxes08(
 );
 static TerrainTypeClass const Boxes09(
 	TERRAIN_BOXES09,
-	THEATERF_INTERIOR,
+	THEATERF_INTERIOR|THEATERF_CAVE,
 	XYP_COORD(12,24),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -204,7 +204,7 @@ static TerrainTypeClass const Ice05(
 
 static TerrainTypeClass const Tree1Class(
 	TERRAIN_TREE1,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(11,41),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -216,7 +216,7 @@ static TerrainTypeClass const Tree1Class(
 
 static TerrainTypeClass const Tree2Class(
 	TERRAIN_TREE2,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(11,44),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -228,7 +228,7 @@ static TerrainTypeClass const Tree2Class(
 
 static TerrainTypeClass const Tree3Class(
 	TERRAIN_TREE3,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(12,45),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -240,7 +240,7 @@ static TerrainTypeClass const Tree3Class(
 
 static TerrainTypeClass const Tree5Class(
 	TERRAIN_TREE5,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(15,41),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -252,7 +252,7 @@ static TerrainTypeClass const Tree5Class(
 
 static TerrainTypeClass const Tree6Class(
 	TERRAIN_TREE6,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(16,37),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -264,7 +264,7 @@ static TerrainTypeClass const Tree6Class(
 
 static TerrainTypeClass const Tree7Class(
 	TERRAIN_TREE7,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(15,41),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -276,7 +276,7 @@ static TerrainTypeClass const Tree7Class(
 
 static TerrainTypeClass const Tree8Class(
 	TERRAIN_TREE8,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(14,22),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -288,7 +288,7 @@ static TerrainTypeClass const Tree8Class(
 
 static TerrainTypeClass const Tree10Class(
 	TERRAIN_TREE10,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(25,43),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -300,7 +300,7 @@ static TerrainTypeClass const Tree10Class(
 
 static TerrainTypeClass const Tree11Class(
 	TERRAIN_TREE11,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(23,44),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -312,7 +312,7 @@ static TerrainTypeClass const Tree11Class(
 
 static TerrainTypeClass const Tree12Class(
 	TERRAIN_TREE12,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(14,36),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -324,7 +324,7 @@ static TerrainTypeClass const Tree12Class(
 
 static TerrainTypeClass const Tree13Class(
 	TERRAIN_TREE13,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(19,40),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -336,7 +336,7 @@ static TerrainTypeClass const Tree13Class(
 
 static TerrainTypeClass const Tree14Class(
 	TERRAIN_TREE14,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(19,40),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -348,7 +348,7 @@ static TerrainTypeClass const Tree14Class(
 
 static TerrainTypeClass const Tree15Class(
 	TERRAIN_TREE15,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(19,40),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -360,7 +360,7 @@ static TerrainTypeClass const Tree15Class(
 
 static TerrainTypeClass const Tree16Class(
 	TERRAIN_TREE16,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(13,36),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -372,7 +372,7 @@ static TerrainTypeClass const Tree16Class(
 
 static TerrainTypeClass const Tree17Class(
 	TERRAIN_TREE17,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(18,44),		// Center base coordinate offset.
 		false,				// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -384,7 +384,7 @@ static TerrainTypeClass const Tree17Class(
 
 static TerrainTypeClass const Clump1Class(
 	TERRAIN_CLUMP1,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(28,41),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -396,7 +396,7 @@ static TerrainTypeClass const Clump1Class(
 
 static TerrainTypeClass const Clump2Class(
 	TERRAIN_CLUMP2,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(38,41),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -408,7 +408,7 @@ static TerrainTypeClass const Clump2Class(
 
 static TerrainTypeClass const Clump3Class(
 	TERRAIN_CLUMP3,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(33,35),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -420,7 +420,7 @@ static TerrainTypeClass const Clump3Class(
 
 static TerrainTypeClass const Clump4Class(
 	TERRAIN_CLUMP4,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(44,49),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -432,7 +432,7 @@ static TerrainTypeClass const Clump4Class(
 
 static TerrainTypeClass const Clump5Class(
 	TERRAIN_CLUMP5,
-	THEATERF_TEMPERATE|THEATERF_SNOW,
+	THEATERF_TEMPERATE|THEATERF_SNOW|THEATERF_WINTER|THEATERF_DESERT|THEATERF_JUNGLE|THEATERF_BARREN,
 	XYP_COORD(49,58),		// Center base coordinate offset.
 		true,					// Is it immune to normal combat damage?
 		false,				// Is based on the water?
@@ -648,13 +648,18 @@ void TerrainTypeClass::Init(TheaterType theater)
 				/*
 				**	Load in the appropriate object shape data.
 				*/
-				_makepath(fullname, NULL, NULL, terrain.IniName, Theaters[theater].Suffix);
+				_makepath(fullname, NULL, NULL, terrain.IniName, (theater >= THEATER_WINTER) ? "TEM" : Theaters[theater].Suffix);
 				((void const *&)terrain.ImageData) = MFCD::Retrieve(fullname);
 
-				IsTheaterShape = true;	//Let Build_Frame know that this is a theater specific shape
-				if (terrain.RadarIcon != NULL) delete[] (char *)terrain.RadarIcon;
-				((void const *&)terrain.RadarIcon) = Get_Radar_Icon(terrain.Get_Image_Data(), 0, 1, 3);
-				IsTheaterShape = false;
+				if (terrain.RadarIcon != NULL) {
+					delete[] (char *)terrain.RadarIcon;
+					((void const *&)terrain.RadarIcon) = NULL;
+				}
+				if (terrain.Get_Image_Data() != NULL) {
+					IsTheaterShape = true;	//Let Build_Frame know that this is a theater specific shape
+					((void const *&)terrain.RadarIcon) = Get_Radar_Icon(terrain.Get_Image_Data(), 0, 1, 3);
+					IsTheaterShape = false;
+				}
 
 			}
 		}

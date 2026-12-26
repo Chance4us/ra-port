@@ -1076,10 +1076,15 @@ void ChronalVortexClass::Setup_Remap_Tables (TheaterType theater)
 	/*
 	** The names of the remap files for each theater
 	*/
-	static char _remaps[3][13] ={
+	static char _remaps[THEATER_COUNT][13] ={
 		"TEMP_VTX.PAL",
 		"SNOW_VTX.PAL",
-		"INTR_VTX.PAL"
+		"INTR_VTX.PAL",
+		"WINT_VTX.PAL",
+		"DESE_VTX.PAL",
+		"JUNG_VTX.PAL",
+		"BARR_VTX.PAL",
+		"CAVE_VTX.PAL"
 	};
 
 	int i;

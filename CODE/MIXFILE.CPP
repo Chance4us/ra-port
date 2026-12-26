@@ -350,11 +350,10 @@ bool MixFileClass<T>::Cache(Buffer const * buffer)
 	**	If a buffer was supplied (and it is big enough), then use it as the data block
 	**	pointer. Otherwise, the data block must be allocated.
 	*/
-	if (buffer != NULL) {
-		if (buffer->Get_Size() == 0 || buffer->Get_Size() >= DataSize) {
-			Data = buffer->Get_Buffer();
-		}
-	} else {
+	if (buffer != NULL && (buffer->Get_Size() == 0 || buffer->Get_Size() >= DataSize)) {
+		Data = buffer->Get_Buffer();
+	}
+	if (Data == NULL) {
 		Data = new char [DataSize];
 		IsAllocated = true;
 	}

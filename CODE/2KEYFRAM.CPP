@@ -224,7 +224,7 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 	//
 	keyfr = (KeyFrameHeaderType *) dataptr;
 
-	if ( framenumber >= keyfr->frames ) {
+	if ( framenumber >= keyfr->frames || keyfr->frames > 2048 || keyfr->width == 0 || keyfr->height == 0 || keyfr->width > 1024 || keyfr->height > 1024 ) {
 		return(0);
 	}
 
@@ -298,6 +298,7 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 
 	if ( (frameflags & KF_KEYFRAME) ) {
 
+		if ((offset[0] & 0x00FFFFFFL) < sizeof(KeyFrameHeaderType) || (offset[0] & 0x00FFFFFFL) > 1000000L) return(0);
 		ptr = (char *)Add_Long_To_Pointer( dataptr, (offset[0] & 0x00FFFFFFL) );
 
 		if (keyfr->flags & 1 ) {
@@ -315,6 +316,7 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 
 		// key frame
 		offcurr = offset[1] & 0x00FFFFFFL;
+		if (offcurr < sizeof(KeyFrameHeaderType) || offcurr > 1000000L) return(0);
 
 		// key delta
 		offdiff = (offset[0] & 0x00FFFFFFL) - offcurr;

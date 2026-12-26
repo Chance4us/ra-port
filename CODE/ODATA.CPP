@@ -853,16 +853,21 @@ void OverlayTypeClass::Init(TheaterType theater)
 			char fullname[_MAX_FNAME+_MAX_EXT];	// Fully constructed iconset name.
 
 			if (overlay.IsTheater) {
-				_makepath(fullname, NULL, NULL, overlay.IniName, Theaters[theater].Suffix);
+				_makepath(fullname, NULL, NULL, overlay.IniName, (theater >= THEATER_WINTER) ? "TEM" : Theaters[theater].Suffix);
 			} else {
 				_makepath(fullname, NULL, NULL, overlay.IniName, ".SHP");
 			}
 			overlay.ImageData = MFCD::Retrieve(fullname);
 
-			IsTheaterShape = overlay.IsTheater;		//Tell Build_Frame if this is a theater specific shape
-			if (overlay.RadarIcon != NULL) delete[] (char *)overlay.RadarIcon;
-			overlay.RadarIcon = Get_Radar_Icon(overlay.Get_Image_Data(), 0, -1, 3);
-			IsTheaterShape = false;
+			if (overlay.RadarIcon != NULL) {
+				delete[] (char *)overlay.RadarIcon;
+				overlay.RadarIcon = NULL;
+			}
+			if (overlay.Get_Image_Data() != NULL) {
+				IsTheaterShape = overlay.IsTheater;		//Tell Build_Frame if this is a theater specific shape
+				overlay.RadarIcon = Get_Radar_Icon(overlay.Get_Image_Data(), 0, -1, 3);
+				IsTheaterShape = false;
+			}
 		}
 	}
 }

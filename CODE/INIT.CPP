@@ -3119,10 +3119,11 @@ static void Init_Secondary_Mixfiles(void)
 		"CS_SCORES.MIX",
 		"MOVIES-TLF.MIX",
 		"SCORES-EXTRA.MIX",
-		"BARREN.MIX",
-		"CAVE.MIX",
-		"DESERT.MIX",
-		"JUNGLE.MIX",
+		"PORTABLE_RA.MIX",
+		"SPAWN1.MIX",
+		"RAED.MIX",
+		"RAED1.MIX",
+		"RAED2.MIX",
 		NULL
 	};
 	for (int em = 0; extra_mixes[em] != NULL; ++em) {
