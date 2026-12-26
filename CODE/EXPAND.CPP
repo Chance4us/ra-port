@@ -425,7 +425,7 @@ bool Expansion_Dialog(void)
 			sbuffer[2000+1] = '\n';
 			sbuffer[2000+2] = '\0';
 			WWGetPrivateProfileString("Basic", "Name", "x", buffer, sizeof(buffer), sbuffer);
-			if (Options.MapLanguage == 0) {
+			if (Options.MapLanguage == 0 || Options.MapLanguage == 1) {
 				strcpy(obj->Name, XlatNames_DE[index - ARRAYOFFSET]);
 			} else if (Options.MapLanguage == 2) {
 				strcpy(obj->Name, XlatNames_FR[index - ARRAYOFFSET]);
@@ -447,7 +447,7 @@ bool Expansion_Dialog(void)
 		        sbuffer[2000+1] = '\n';
 			sbuffer[2000+2] = '\0';
 			WWGetPrivateProfileString("Basic", "Name", "x", buffer, sizeof(buffer), sbuffer);
-			if (Options.MapLanguage == 0) {
+			if (Options.MapLanguage == 0 || Options.MapLanguage == 1) {
 				strcpy(obj->Name, XlatNames_DE[index - ARRAYOFFSET]);
 			} else if (Options.MapLanguage == 2) {
 				strcpy(obj->Name, XlatNames_FR[index - ARRAYOFFSET]);

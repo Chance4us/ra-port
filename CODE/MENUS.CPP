@@ -442,7 +442,7 @@ reopen_options:
 	Options.Fullscreen = MacSDL_GetFullscreen();
 
 	int d_dialog_w = 296 * RESFACTOR;
-	int d_dialog_h = 170 * RESFACTOR;
+	int d_dialog_h = 152 * RESFACTOR;
 	int d_dialog_x = (SeenBuff.Get_Width() - d_dialog_w) / 2;
 	int d_dialog_y = (SeenBuff.Get_Height() - d_dialog_h) / 2;
 	int d_dialog_cx = d_dialog_x + (d_dialog_w / 2);
@@ -456,32 +456,27 @@ reopen_options:
 	int row3_y = row2_y + (18 * RESFACTOR);
 	int row4_y = row3_y + (18 * RESFACTOR);
 	int row5_y = row4_y + (18 * RESFACTOR);
-	int row6_y = row5_y + (18 * RESFACTOR);
 
 	char skip_label[64];
 	char ai108_label[64];
-	char de_label[64];
-	char fr_label[64];
-	char en_label[64];
+	char lang_label[64];
+	char sel_label[64];
 	char am_label[64];
 	char fs_label[64];
 	char ws_label[64];
 	char amm_label[64];
 	char csm_label[64];
-	char sel_label[64];
 
 	TextButtonClass skip_btn(101, skip_label, TPF_BUTTON, col1_x, row1_y, btn_w, btn_h);
 	TextButtonClass ai108_btn(102, ai108_label, TPF_BUTTON, col1_x, row2_y, btn_w, btn_h);
-	TextButtonClass de_btn(104, de_label, TPF_BUTTON, col1_x, row3_y, btn_w, btn_h);
-	TextButtonClass fr_btn(105, fr_label, TPF_BUTTON, col1_x, row4_y, btn_w, btn_h);
-	TextButtonClass en_btn(111, en_label, TPF_BUTTON, col1_x, row5_y, btn_w, btn_h);
+	TextButtonClass lang_btn(104, lang_label, TPF_BUTTON, col1_x, row3_y, btn_w, btn_h);
+	TextButtonClass sel_btn(112, sel_label, TPF_BUTTON, col1_x, row4_y, btn_w, btn_h);
 
 	TextButtonClass am_btn(106, am_label, TPF_BUTTON, col2_x, row1_y, btn_w, btn_h);
 	TextButtonClass amm_btn(109, amm_label, TPF_BUTTON, col2_x, row2_y, btn_w, btn_h);
 	TextButtonClass csm_btn(110, csm_label, TPF_BUTTON, col2_x, row3_y, btn_w, btn_h);
 	TextButtonClass fs_btn(107, fs_label, TPF_BUTTON, col2_x, row4_y, btn_w, btn_h);
 	TextButtonClass ws_btn(108, ws_label, TPF_BUTTON, col2_x, row5_y, btn_w, btn_h);
-	TextButtonClass sel_btn(112, sel_label, TPF_BUTTON, col1_x, row6_y, btn_w, btn_h);
 
 	int d_ok_w = 48 * RESFACTOR;
 	int d_ok_h = 10 * RESFACTOR;
@@ -489,15 +484,13 @@ reopen_options:
 
 	GadgetClass * commands = &skip_btn;
 	ai108_btn.Add_Tail(*commands);
-	de_btn.Add_Tail(*commands);
-	fr_btn.Add_Tail(*commands);
-	en_btn.Add_Tail(*commands);
+	lang_btn.Add_Tail(*commands);
+	sel_btn.Add_Tail(*commands);
 	am_btn.Add_Tail(*commands);
 	amm_btn.Add_Tail(*commands);
 	csm_btn.Add_Tail(*commands);
 	fs_btn.Add_Tail(*commands);
 	ws_btn.Add_Tail(*commands);
-	sel_btn.Add_Tail(*commands);
 	ok_btn.Add_Tail(*commands);
 
 	bool display = true;
@@ -508,17 +501,17 @@ reopen_options:
 			Options.Fullscreen = MacSDL_GetFullscreen();
 			strcpy(skip_label, Options.SkipIntro ? "[X] Skip Intro" : "[  ] Skip Intro");
 			strcpy(ai108_label, Options.Classic108AI ? "[X] Original 1.08 AI" : "[  ] Original 1.08 AI");
-			strcpy(de_label, (Options.MapLanguage == 0 || Options.MapLanguage == 1) ? "[X] Deutsch" : "[  ] Deutsch");
-			strcpy(fr_label, Options.MapLanguage == 2 ? "[X] Francais" : "[  ] Francais");
-			strcpy(en_label, Options.MapLanguage == 3 ? "[X] English" : "[  ] English");
-			strcpy(am_label, Options.AftermathUnits ? "[X] Aftermath Einheiten" : "[  ] Aftermath Einheiten");
+			if (Options.MapLanguage == 2) strcpy(lang_label, "Language: French");
+			else if (Options.MapLanguage == 3) strcpy(lang_label, "Language: English");
+			else strcpy(lang_label, "Language: German");
+			if (Options.SelectionMode == 0) strcpy(sel_label, "Select: Classic");
+			else if (Options.SelectionMode == 1) strcpy(sel_label, "Select: Keep Empty");
+			else strcpy(sel_label, "Select: Smart Keep");
+			strcpy(am_label, Options.AftermathUnits ? "[X] Aftermath Units" : "[  ] Aftermath Units");
 			strcpy(amm_label, Options.AftermathMaps ? "[X] Aftermath Maps" : "[  ] Aftermath Maps");
 			strcpy(csm_label, Options.CounterstrikeMaps ? "[X] Counterstrike Maps" : "[  ] Counterstrike Maps");
 			strcpy(fs_label, Options.Fullscreen ? "[X] Fullscreen" : "[  ] Fullscreen");
 			strcpy(ws_label, Options.Widescreen ? "[X] Widescreen" : "[  ] Widescreen");
-			if (Options.SelectionMode == 0) strcpy(sel_label, "Auswahl: Original");
-			else if (Options.SelectionMode == 1) strcpy(sel_label, "Auswahl: Leer-Schutz");
-			else strcpy(sel_label, "Auswahl: Smart-Schutz");
 			Hide_Mouse();
 			Set_Logic_Page(HidPage);
 			Dialog_Box(d_dialog_x, d_dialog_y, d_dialog_w, d_dialog_h);
@@ -540,28 +533,16 @@ reopen_options:
 			Options.Save_Settings();
 			display = true;
 		} else if (input == (104 | KN_BUTTON)) {
-			if (Options.MapLanguage != 0) {
-				Options.MapLanguage = 0;
-				Options.Save_Settings();
-				Session.Free_Scenario_Descriptions();
-				Session.Read_Scenario_Descriptions();
-			}
+			if (Options.MapLanguage == 0 || Options.MapLanguage == 1) Options.MapLanguage = 2;
+			else if (Options.MapLanguage == 2) Options.MapLanguage = 3;
+			else Options.MapLanguage = 1;
+			Options.Save_Settings();
+			Session.Free_Scenario_Descriptions();
+			Session.Read_Scenario_Descriptions();
 			display = true;
-		} else if (input == (105 | KN_BUTTON)) {
-			if (Options.MapLanguage != 2) {
-				Options.MapLanguage = 2;
-				Options.Save_Settings();
-				Session.Free_Scenario_Descriptions();
-				Session.Read_Scenario_Descriptions();
-			}
-			display = true;
-		} else if (input == (111 | KN_BUTTON)) {
-			if (Options.MapLanguage != 3) {
-				Options.MapLanguage = 3;
-				Options.Save_Settings();
-				Session.Free_Scenario_Descriptions();
-				Session.Read_Scenario_Descriptions();
-			}
+		} else if (input == (112 | KN_BUTTON)) {
+			Options.SelectionMode = (Options.SelectionMode + 1) % 3;
+			Options.Save_Settings();
 			display = true;
 		} else if (input == (106 | KN_BUTTON)) {
 			Options.AftermathUnits = !Options.AftermathUnits;

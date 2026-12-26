@@ -552,7 +552,7 @@ static void Load_Custom_Options(bool &skip_intro, bool &classic_ai, unsigned int
 		}
 		if (n >= 3) game_speed = gs_val;
 		if (n >= 4) scroll_rate = sr_val;
-		if (n >= 5 && ml_val >= 0 && ml_val <= 2) map_lang = ml_val;
+		if (n >= 5 && ml_val >= 0 && ml_val <= 3) map_lang = ml_val;
 		if (n >= 6) am_units = (am_val != 0);
 		if (n >= 7) fullscreen = (fs_val != 0);
 		if (n >= 8) widescreen = (ws_val != 0);
