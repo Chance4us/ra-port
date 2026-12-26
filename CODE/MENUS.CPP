@@ -480,7 +480,7 @@ reopen_options:
 
 	int d_ok_w = 48 * RESFACTOR;
 	int d_ok_h = 10 * RESFACTOR;
-	TextButtonClass ok_btn(103, TXT_OK, TPF_BUTTON, d_dialog_cx - (d_ok_w / 2), d_dialog_y + d_dialog_h - (16 * RESFACTOR), d_ok_w, d_ok_h);
+	TextButtonClass ok_btn(103, TXT_OK, TPF_BUTTON, d_dialog_cx - (d_ok_w / 2), d_dialog_y + d_dialog_h - (24 * RESFACTOR), d_ok_w, d_ok_h);
 
 	GadgetClass * commands = &skip_btn;
 	ai108_btn.Add_Tail(*commands);
@@ -500,7 +500,7 @@ reopen_options:
 		if (display) {
 			Options.Fullscreen = MacSDL_GetFullscreen();
 			strcpy(skip_label, Options.SkipIntro ? "[X] Skip Intro" : "[  ] Skip Intro");
-			strcpy(ai108_label, Options.Classic108AI ? "[X] Original 1.08 AI" : "[  ] Original 1.08 AI");
+			strcpy(ai108_label, Options.Classic108AI ? "[X] Original AI (1.08)" : "[  ] Original AI (1.08)");
 			if (Options.MapLanguage == 2) strcpy(lang_label, "Language: French");
 			else if (Options.MapLanguage == 3) strcpy(lang_label, "Language: English");
 			else strcpy(lang_label, "Language: German");
