@@ -1697,7 +1697,14 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						shapefile = obj->Get_Cameo_Data();
 						shapenum  = 0;
 						if (Buildables[index].Factory != -1) {
-							factory 		= Factories.Raw_Ptr(Buildables[index].Factory);
+							FactoryClass * active_fac = PlayerPtr->Fetch_Factory(Buildables[index].BuildableType);
+							factory = Factories.Raw_Ptr(Buildables[index].Factory);
+							if (factory == NULL || !factory->IsActive || active_fac != factory) {
+								Buildables[index].Factory = -1;
+								factory = NULL;
+							}
+						}
+						if (Buildables[index].Factory != -1) {
 							production	= true;
 							completed	= factory->Has_Completed();
 							stage			= factory->Completion();
@@ -1877,6 +1884,9 @@ bool SidebarClass::StripClass::Recalc(void)
 			IsToRedraw = true;
 			redraw = true;
 			BuildableCount--;
+			Buildables[BuildableCount].BuildableType = RTTI_NONE;
+			Buildables[BuildableCount].BuildableID = 0;
+			Buildables[BuildableCount].Factory = -1;
 			index--;
 		}
 	}
@@ -2242,6 +2252,9 @@ int SidebarClass::SBGadgetClass::Action(unsigned , KeyNumType & )
  *=============================================================================================*/
 bool SidebarClass::StripClass::Factory_Link(int factory, RTTIType type, int id)
 {
+	for (int i = 0; i < BuildableCount; i++) {
+		if (Buildables[i].BuildableType == type) Buildables[i].Factory = -1;
+	}
 	for (int index = 0; index < BuildableCount; index++) {
 		if (Buildables[index].BuildableType == type && Buildables[index].BuildableID == id) {
 			Buildables[index].Factory = factory;

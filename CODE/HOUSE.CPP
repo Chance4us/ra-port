@@ -6446,9 +6446,13 @@ void HouseClass::Active_Remove(TechnoClass const * techno)
 	if (techno == NULL) return;
 
 	if (techno->What_Am_I() == RTTI_BUILDING) {
-		int * fptr = Factory_Counter(((BuildingClass *)techno)->Class->ToBuild);
+		RTTIType tobuild = ((BuildingClass *)techno)->Class->ToBuild;
+		int * fptr = Factory_Counter(tobuild);
 		if (fptr != NULL) {
 			*fptr = *fptr - 1;
+			if (*fptr <= 0 && tobuild != RTTI_NONE) {
+				Abandon_Production(tobuild);
+			}
 		}
 	}
 }
