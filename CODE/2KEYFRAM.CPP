@@ -53,7 +53,7 @@ char		*TheaterShapeBufferPtr = NULL;
 int			TotalTheaterShapes = 0;
 
 
-#define MAX_SLOTS 1500
+#define MAX_SLOTS 4000
 #define THEATER_SLOT_START 1000
 
 uintptr_t	*KeyFrameSlots [MAX_SLOTS];
@@ -94,13 +94,14 @@ int Get_Last_Frame_Length(void)
 }
 
 
+static uintptr_t TheaterSlotTag[MAX_SLOTS] = {0};
+
 void Reset_Theater_Shapes (void)
 {
-	/*
-	** Delete any previously allocated slots
-	*/
 	for (int i=THEATER_SLOT_START ; i<TheaterSlotsUsed ; i++) {
 		delete [] KeyFrameSlots [i];
+		KeyFrameSlots[i] = NULL;
+		TheaterSlotTag[i] = 0;
 	}
 
 	TheaterShapeBufferPtr = TheaterShapeBufferStart;
@@ -225,7 +226,6 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 	//
 	keyfr = (KeyFrameHeaderType *) dataptr;
 
-	if (IsTheaterShape && keyfr->x != 0 && keyfr->x != UNCOMPRESS_MAGIC_NUMBER) return(0);
 	if ( framenumber >= keyfr->frames || keyfr->frames > 2048 || keyfr->width == 0 || keyfr->height == 0 || keyfr->width > 1024 || keyfr->height > 1024 ) {
 		return(0);
 	}
@@ -243,7 +243,7 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 			/*
 			** Allocate memory for theater specific uncompressed shapes
 			*/
-			TheaterShapeBufferStart = (char*) Alloc (TheaterShapeBufferLength, MEM_NORMAL);
+			TheaterShapeBufferStart = (char*) Alloc (TheaterShapeBufferLength * 4, MEM_NORMAL);
 			TheaterShapeBufferPtr = TheaterShapeBufferStart;
 		}
 
@@ -260,10 +260,18 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 		** allocate memory to keep the pointers to the uncompressed data
 		** for these animation frames
 		*/
+		if (keyfr->x == UNCOMPRESS_MAGIC_NUMBER && IsTheaterShape) {
+			if (keyfr->y < THEATER_SLOT_START || keyfr->y >= TheaterSlotsUsed || KeyFrameSlots[keyfr->y] == NULL || TheaterSlotTag[keyfr->y] != (uintptr_t)keyfr) keyfr->x = 0;
+		}
 		if (keyfr->x != UNCOMPRESS_MAGIC_NUMBER) {
 			keyfr->x = UNCOMPRESS_MAGIC_NUMBER;
 			if (IsTheaterShape) {
+				if (TheaterSlotsUsed >= MAX_SLOTS) {
+					keyfr->x = 0;
+					return ((unsigned long)(uintptr_t)buffptr);
+				}
 				keyfr->y = TheaterSlotsUsed;
+				TheaterSlotTag[TheaterSlotsUsed] = (uintptr_t)keyfr;
 				TheaterSlotsUsed++;
 			} else {
 				keyfr->y = TotalSlotsUsed;
@@ -409,9 +417,9 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 		*/
 
 		if (IsTheaterShape) {
-			/*
-			** Shape is a theater specific shape
-			*/
+			if ((TheaterShapeBufferPtr - TheaterShapeBufferStart) + (long)length + (long)keyfr->height + 256 >= (long)(TheaterShapeBufferLength * 4)) {
+				return ((unsigned long)(uintptr_t)buffptr);
+			}
 			return_value = (unsigned long) TheaterShapeBufferPtr;
 			temp_shape_ptr = TheaterShapeBufferPtr + keyfr->height+sizeof(ShapeHeaderType);
 			/*
