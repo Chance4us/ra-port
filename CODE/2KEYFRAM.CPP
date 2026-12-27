@@ -10,6 +10,7 @@
 
 #include "function.h"
 #include <stdint.h>
+extern "C" int __cdecl LCW_Uncompress_Bounded(void const *source, unsigned long source_length, void *dest, unsigned long dest_length, unsigned long *written);
 
 #define SUBFRAMEOFFS			7	// 3 1/2 frame offsets loaded (2 offsets/frame)
 
@@ -224,6 +225,7 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 	//
 	keyfr = (KeyFrameHeaderType *) dataptr;
 
+	if (IsTheaterShape && keyfr->x != 0 && keyfr->x != UNCOMPRESS_MAGIC_NUMBER) return(0);
 	if ( framenumber >= keyfr->frames || keyfr->frames > 2048 || keyfr->width == 0 || keyfr->height == 0 || keyfr->width > 1024 || keyfr->height > 1024 ) {
 		return(0);
 	}
@@ -304,11 +306,19 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 		if (keyfr->flags & 1 ) {
 			ptr = (char *)Add_Long_To_Pointer( ptr, 768L );
 		}
-		length = LCW_Uncompress( ptr, buffptr, buffsize );
+		{
+			unsigned long written = 0;
+			if (!LCW_Uncompress_Bounded( ptr, 65536UL, buffptr, buffsize, &written ) || written == 0) return(0);
+			length = written;
+		}
 	} else {	// key delta or delta
+		if (frameflags == 0) {
+			return(0);
+		}
 
 		if ( (frameflags & KF_DELTA) ) {
 			currframe = (unsigned short)offset[1];
+			if (currframe >= keyfr->frames) return(0);
 
 			ptr = (char *)Add_Long_To_Pointer( dataptr, (((unsigned long)currframe << 3) + sizeof(KeyFrameHeaderType)) );
 			Mem_Copy( ptr, &offset[0], (long)(SUBFRAMEOFFS * sizeof(uint32_t)) );
@@ -331,10 +341,10 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 		off16 = (unsigned long)lockptr & 0x00003FFFL;
 #endif
 
-		length = LCW_Uncompress( ptr, buffptr, buffsize );
-
-		if (length > buffsize) {
-			return(0);
+		{
+			unsigned long written = 0;
+			if (!LCW_Uncompress_Bounded( ptr, 65536UL, buffptr, buffsize, &written ) || written == 0) return(0);
+			length = written;
 		}
 
 #ifndef FIXIT_SCORE_CRASH

@@ -648,14 +648,18 @@ void TerrainTypeClass::Init(TheaterType theater)
 				/*
 				**	Load in the appropriate object shape data.
 				*/
-				_makepath(fullname, NULL, NULL, terrain.IniName, (theater >= THEATER_WINTER) ? "TEM" : Theaters[theater].Suffix);
+				_makepath(fullname, NULL, NULL, terrain.IniName, Theaters[theater].Suffix);
 				((void const *&)terrain.ImageData) = MFCD::Retrieve(fullname);
+				if (terrain.Get_Image_Data() == NULL && theater >= THEATER_WINTER) {
+					_makepath(fullname, NULL, NULL, terrain.IniName, "TEM");
+					((void const *&)terrain.ImageData) = MFCD::Retrieve(fullname);
+				}
 
 				if (terrain.RadarIcon != NULL) {
 					delete[] (char *)terrain.RadarIcon;
 					((void const *&)terrain.RadarIcon) = NULL;
 				}
-				if (terrain.Get_Image_Data() != NULL) {
+				if (terrain.Get_Image_Data() != NULL && theater < THEATER_WINTER) {
 					IsTheaterShape = true;	//Let Build_Frame know that this is a theater specific shape
 					((void const *&)terrain.RadarIcon) = Get_Radar_Icon(terrain.Get_Image_Data(), 0, 1, 3);
 					IsTheaterShape = false;
