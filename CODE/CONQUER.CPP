@@ -4317,6 +4317,21 @@ typedef enum {
 #error DVD must be defined!
 #endif
 
+static void Demote_Extra_Mixfiles(void)
+{
+	const char *extra_names[] = {
+		"PORTABLE_RA.MIX", "SPAWN1.MIX", "RAED.MIX", "RAED1.MIX", "RAED2.MIX",
+		"MOVIES-TLF.MIX", "SCORES-EXTRA.MIX", NULL
+	};
+	for (int i = 0; extra_names[i] != NULL; ++i) {
+		MFCD *m = MFCD::Finder(extra_names[i]);
+		if (m != NULL) {
+			m->Unlink();
+			MFCD::List.Add_Tail(m);
+		}
+	}
+}
+
 bool Force_CD_Available( int cd_desired )				//	ajw
 {
 	static int _last = -1;
@@ -4326,7 +4341,6 @@ bool Force_CD_Available( int cd_desired )				//	ajw
 			CCFileClass::Set_CD_Drive(cd_desired == 1 ? 3 : 2);
 			CCFileClass::Clear_Search_Drives();
 			CCFileClass::Add_Search_Drive(cd_desired == 1 ? (char *)"D:\\" : (char *)"C:\\");
-			CCFileClass::Refresh_Search_Drives();
 
 			if (MoviesMix) { delete MoviesMix; MoviesMix = NULL; }
 			if (GeneralMix) { delete GeneralMix; GeneralMix = NULL; }
@@ -4343,7 +4357,9 @@ bool Force_CD_Available( int cd_desired )				//	ajw
 			} else if (CCFileClass("MOVIES2.MIX").Is_Available()) {
 				MoviesMix = new MFCD("MOVIES2.MIX", &FastKey);
 			}
+			Demote_Extra_Mixfiles();
 			GeneralMix = new MFCD("GENERAL.MIX", &FastKey);
+			Demote_Extra_Mixfiles();
 			ScoreMix = new MFCD("SCORES.MIX", &FastKey);
 			ThemeClass::Scan();
 		}
