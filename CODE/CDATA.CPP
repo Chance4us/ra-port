@@ -2962,6 +2962,14 @@ void TemplateTypeClass::Init_Heap(void)
 LandType TemplateTypeClass::Land_Type(int icon) const
 {
 	IconsetClass const * icontrol = (IconsetClass const *)Get_Image_Data();
+	if (LastTheater >= THEATER_WINTER) {
+		char temname[_MAX_FNAME+_MAX_EXT];
+		_makepath(temname, NULL, NULL, IniName, (LastTheater == THEATER_CAVE) ? "INT" : "TEM");
+		IconsetClass const * temctrl = (IconsetClass const *)MFCD::Retrieve(temname);
+		if (temctrl != NULL) {
+			icontrol = temctrl;
+		}
+	}
 
 	if (icontrol != NULL) {
 		unsigned char const * map = icontrol->Control_Map();
