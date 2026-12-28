@@ -9,8 +9,10 @@ def convert_map(src_path):
         print(f"Fehler: Datei '{src_path}' nicht gefunden.")
         sys.exit(1)
 
-    raw = open(src_path, "rb").read().decode("latin-1")
-    m = re.search(rb^Theater=([A-Za-z]+)\s*$", raw, re.MULTILINE | re.IGNORECASE)
+    with open(src_path, "rb") as f:
+        raw = f.read().decode("latin-1")
+
+    m = re.search(r"^Theater=([A-Za-z]+)\s*$", raw, re.MULTILINE | re.IGNORECASE)
     if not m:
         print("Fehler: Kein 'Theater=...' Eintrag in der Karte gefunden.")
         sys.exit(1)
@@ -30,10 +32,23 @@ def convert_map(src_path):
     for target in targets:
         if target == src_theater:
             continue
-        out_text = re.sub(r"^Theater=[A-Za-z]+\s*$", f"Theater={target}", raw, count=1, flags=re.MULTILINE | re.IGNORECASE)
-        out_text = re.sub(r"^(Name=.*?)(\r?\n)", rf\x ({target})\2", out_text, count=1, flags=re.MULTILINE)
+        out_text = re.sub(
+            r"^Theater=[A-Za-z]+(\r?\n)",
+            rf"Theater={target}\1",
+            raw,
+            count=1,
+            flags=re.MULTILINE | re.IGNORECASE,
+        )
+        out_text = re.sub(
+            r"^(Name=.*?)(\r?\n)",
+            rf"\1 ({target})\2",
+            out_text,
+            count=1,
+            flags=re.MULTILINE,
+        )
         out_path = f"{base}_{target}{ext}"
-        open(out_path, "wb").write(out_text.encode("latin-1"))
+        with open(out_path, "wb") as f:
+            f.write(out_text.encode("latin-1"))
         print(f"  -> Erstellt: {out_path}")
 
 if __name__ == "__main__":
