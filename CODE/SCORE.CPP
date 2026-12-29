@@ -1051,9 +1051,9 @@ void ScoreClass::Do_GDI_Graph(void const * yellowptr, void const * redptr, int g
 	CC_Draw_Shape(redptr, 119, 0, 0, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
 	Set_Logic_Page(SeenBuff);
 #ifdef WIN32
-	Set_Font_Palette(house ? _redpal : _bluepal);
+	Set_Font_Palette(house ? _bluepal : _redpal);
 #else
-	Set_Font_Palette(_bluepal);
+	Set_Font_Palette(_redpal);
 #endif
 
 	for (i = 1; i <= gdikilled; i++) {
@@ -1071,6 +1071,7 @@ void ScoreClass::Do_GDI_Graph(void const * yellowptr, void const * redptr, int g
 #endif
 		}
 
+		Set_Font_Palette(house ? _redpal : _bluepal);
 		Count_Up_Print("%d", (i*gkilled) / maxval, gkilled, 297, ypos+2);
 //BG		if (!Keyboard->Check()) {
 #ifdef WIN32
@@ -1087,6 +1088,7 @@ void ScoreClass::Do_GDI_Graph(void const * yellowptr, void const * redptr, int g
 	CC_Draw_Shape(yellowptr, gdikilled, xpos*RESFACTOR + ScoreOffsetX, ypos*RESFACTOR + ScoreOffsetY   , WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
 	Set_Logic_Page(SeenBuff);
 #endif
+	Set_Font_Palette(house ? _redpal : _bluepal);
 	Count_Up_Print("%d", gkilled, gkilled, 297, ypos+ 2);
 /*BG	if (!Keyboard->Check()) */ Call_Back_Delay(40);
 
@@ -1110,6 +1112,7 @@ void ScoreClass::Do_GDI_Graph(void const * yellowptr, void const * redptr, int g
 #endif
 		}
 
+		Set_Font_Palette(house ? _bluepal : _redpal);
 		Count_Up_Print("%d", (i*nkilled) / maxval, nkilled, 297, ypos+14);
 //BG		if (!Keyboard->Check()) {
 #ifdef WIN32
@@ -1132,6 +1135,7 @@ void ScoreClass::Do_GDI_Graph(void const * yellowptr, void const * redptr, int g
 	Set_Logic_Page(SeenBuff);
 #endif
 	CC_Draw_Shape(   redptr, nodkilled, xpos*RESFACTOR + ScoreOffsetX, (ypos+12)*RESFACTOR + ScoreOffsetY, WINDOW_MAIN, SHAPE_WIN_REL, 0, 0);
+	Set_Font_Palette(house ? _bluepal : _redpal);
 	Count_Up_Print("%d", nkilled, nkilled, 297, ypos+14);
 /*BG	if (!Keyboard->Check()) */ Call_Back_Delay(40);
 }
@@ -1194,9 +1198,7 @@ void ScoreClass::Do_Nod_Casualties_Graph(void)
 			Draw_Bar_Graphs(i, nodkilled, gdikilled);
 			HidPage.Blit(SeenPage, 0, 0, BARGRAPH_X, CASUALTY_Y, 320-BARGRAPH_X, 34);
 
-			Set_Font_Palette(_redpal);
 			Count_Up_Print("%d", (i*NKilled) / maxval, NKilled, SCORETEXT_X+64, CASUALTY_Y +  2);
-			Set_Font_Palette(_bluepal);
 			Count_Up_Print("%d", (i*GKilled) / maxval, GKilled, SCORETEXT_X+64, CASUALTY_Y + 14);
 /*BG			if (!Keyboard->Check()) */ Call_Back_Delay(3);
 		}
@@ -1211,9 +1213,7 @@ void ScoreClass::Do_Nod_Casualties_Graph(void)
 	/*
 	** Make sure accurate count is printed at end
 	*/
-	Set_Font_Palette(_redpal);
 	Count_Up_Print("%d", NKilled, NKilled, SCORETEXT_X+64, CASUALTY_Y +  2);
-	Set_Font_Palette(_bluepal);
 	Count_Up_Print("%d", GKilled, GKilled, SCORETEXT_X+64, CASUALTY_Y + 14);
 
 	/*
@@ -1281,7 +1281,6 @@ void ScoreClass::Show_Credits(int house, char const pal[])
 
 		if (i < 0) i=0;
 
-		Set_Font_Palette(pal);
 		Count_Up_Print("%d", i, PlayerPtr->Available_Money(), _credpx[house], _credpy[house]);
 		Call_Back_Delay(2);
 /*BG		if (Keyboard->Check()) {
