@@ -3099,6 +3099,10 @@ void TemplateTypeClass::Init(TheaterType theater)
 		if (tplate.Theater & (1<<theater)) {
 			_makepath(fullname, NULL, NULL, tplate.IniName, Theaters[theater].Suffix);
 			ptr = MFCD::Retrieve(fullname);
+			if (!ptr && theater == THEATER_BARREN) {
+				_makepath(fullname, NULL, NULL, tplate.IniName, ".DES");
+				ptr = MFCD::Retrieve(fullname);
+			}
 			((void const *&)tplate.ImageData) = ptr;
 
 #ifdef WIN32
