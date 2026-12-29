@@ -332,11 +332,11 @@ void ScoreClass::Presentation(void)
 	static int const _gditxy[2]={ 90, 90};
 
 #if defined(FRENCH) || defined(GERMAN)
-	static int const _gditxx[2]={122,150};
-	static int const _nodtxx[2]={122,150};
+	static int const _gditxx[2]={117,145};
+	static int const _nodtxx[2]={117,145};
 #else
-	static int const _gditxx[2]={135,150};
-	static int const _nodtxx[2]={135,150};
+	static int const _gditxx[2]={130,145};
+	static int const _nodtxx[2]={130,145};
 #endif
 	static int const _nodtxy[2]={102,102};
 	static int const _bldggy[2]={138,138};
@@ -358,7 +358,7 @@ void ScoreClass::Presentation(void)
 	struct Fame hallfame[NUMFAMENAMES];
 	void *oldfont;
 	int oldfontxspacing = FontXSpacing;
-	int house = (PlayerPtr->Class->House == HOUSE_USSR || PlayerPtr->Class->House == HOUSE_UKRAINE);		// 0 or 1
+	int house = (PlayerPtr->Class->House == HOUSE_USSR || PlayerPtr->Class->House == HOUSE_UKRAINE || PlayerPtr->Class->House == HOUSE_BAD);		// 0 or 1
 #ifdef WIN32
 	char inter_pal[15];
 	sprintf(inter_pal, "SCORPAL1.PAL");
@@ -1018,7 +1018,7 @@ void ScoreClass::Do_GDI_Graph(void const * yellowptr, void const * redptr, int g
 	int i, maxval;
 #ifdef WIN32
 	int xpos = 174;
-	int house = (PlayerPtr->Class->House == HOUSE_USSR || PlayerPtr->Class->House == HOUSE_UKRAINE);		// 0 or 1
+	int house = (PlayerPtr->Class->House == HOUSE_USSR || PlayerPtr->Class->House == HOUSE_UKRAINE || PlayerPtr->Class->House == HOUSE_BAD);		// 0 or 1
 	if(house) {
 		int temp = gkilled;
 		gkilled = nkilled;
@@ -1243,11 +1243,11 @@ void ScoreClass::Show_Credits(int house, char const pal[])
 	static int _credpx[2]={228,236};
 #ifdef GERMAN
 	static int _credpy[2]={181, 74};
-	static int _credtx[2]={162,162};
+	static int _credtx[2]={144,144};
 	static int _credty[2]={173, 62};
 #else
 	static int _credpy[2]={189-12, 74};
-	static int _credtx[2]={182,182};
+	static int _credtx[2]={164,164};
 	static int _credty[2]={179-12, 62};
 #endif
 
