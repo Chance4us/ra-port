@@ -159,6 +159,21 @@ bool Init_Game(int , char * [])
 	**	Initialize the encryption keys.
 	*/
 	Init_Keys();
+	if (getenv("RA_UNPACK_MIX") && getenv("RA_UNPACK_DIR")) {
+		const char *um = getenv("RA_UNPACK_MIX"), *ud = getenv("RA_UNPACK_DIR");
+		MFCD m(um, &FastKey);
+		FILE *src = fopen(um, "rb");
+		if (!src || !m.HeaderBuffer || m.Count <= 0) return(false);
+		char cmd[512]; sprintf(cmd, "mkdir -p \"%s\"", ud); system(cmd);
+		for (int i = 0; i < m.Count; ++i) {
+			char op[512]; sprintf(op, "%s/0x%08X.bin", ud, (unsigned int)m.HeaderBuffer[i].CRC);
+			fseek(src, m.DataStart + m.HeaderBuffer[i].Offset, SEEK_SET);
+			void *b = malloc(m.HeaderBuffer[i].Size);
+			fread(b, 1, m.HeaderBuffer[i].Size, src);
+			FILE *out = fopen(op, "wb"); fwrite(b, 1, m.HeaderBuffer[i].Size, out); fclose(out); free(b);
+		}
+		fclose(src); printf("UNPACKED %d files\n", m.Count); return(false);
+	}
 
 	/*
 	**	Bootstrap as much as possible before error-prone initializations are
