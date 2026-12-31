@@ -45,3 +45,23 @@ def decode_iconset(blob, pal):
                     r, g, b = pal[c]
                     rgba[dst:dst+4] = bytes((r, g, b, 255))
     return img_w, img_h, bytes(rgba)
+
+def main():
+    if len(sys.argv) < 3:
+        print("Verwendung: python3 tools/render_tem.py <entpackter_temperate_ordner> <ausgabe_ordner>")
+        sys.exit(1)
+    in_dir, out_dir = sys.argv[1], sys.argv[2]
+    os.makedirs(out_dir, exist_ok=True)
+    pal = load_palette(os.path.join(in_dir, "TEMPERAT.PAL"))
+    ok = 0
+    for fp in sorted(glob.glob(os.path.join(in_dir, "*.TEM"))):
+        res = decode_iconset(open(fp, "rb").read(), pal)
+        if res:
+            w, h, rgba = res
+            name = os.path.splitext(os.path.basename(fp))[0]
+            write_rgba_png(os.path.join(out_dir, f"{name}.png"), w, h, rgba)
+            ok += 1
+    print(f"Fertig: {ok} .TEM-Kacheln als RGBA-PNGs nach {out_dir} gerendert!")
+
+if __name__ == "__main__":
+    main()
