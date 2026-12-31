@@ -22,8 +22,10 @@ def decode_iconset(blob, pal):
     if len(blob) < 0x28:
         return None
     w, h, cnt, alloc, mw, mh, total_sz, icons_off, pal_off, rem_off, trans_off, cmap_off, map_off = struct.unpack("<hhhhhhiiiiiii", blob[:0x28])
-    real_cnt = (len(blob) - icons_off) // 576
-    if w != 24 or h != 24 or cnt <= 0 or icons_off < 0x28 or real_cnt <= 0:
+    if w != 24 or h != 24 or cnt <= 0 or icons_off < 0x28 or map_off <= icons_off or map_off > len(blob) or mw <= 0 or mw > 20 or mh <= 0 or mh > 20:
+        return None
+    real_cnt = (map_off - icons_off) // 576
+    if real_cnt <= 0:
         return None
     if mw <= 0 or mh <= 0:
         mw, mh = cnt, 1
