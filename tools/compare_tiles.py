@@ -81,34 +81,37 @@ def draw_rect(canvas, cw, x, y, w, h, color):
 
 def main():
     if len(sys.argv) < 4:
-        print("Verwendung: python3 tools/compare_tiles.py <ordner_links> <ordner_rechts> <ausgabe.png> [scale=2]")
+        print("Verwendung: python3 tools/compare_tiles.py <ordner_links> <ordner_rechts> <ausgabe.png> [scale=2] [cols=4]")
         sys.exit(1)
     dir_a, dir_b, out_png = sys.argv[1], sys.argv[2], sys.argv[3]
     scale = int(sys.argv[4]) if len(sys.argv) >= 5 else 2
+    cols = int(sys.argv[5]) if len(sys.argv) >= 6 else 4
     names = sorted({os.path.basename(p) for p in glob.glob(os.path.join(dir_a, "*.png")) + glob.glob(os.path.join(dir_b, "*.png"))})
-    items, max_w, total_h = [], 640, 16
+    items = []
     for fn in names:
         pa, pb = os.path.join(dir_a, fn), os.path.join(dir_b, fn)
         ia = read_png(pa) if os.path.exists(pa) else None
         ib = read_png(pb) if os.path.exists(pb) else None
         wa, ha = (ia[0]*scale, ia[1]*scale) if ia else (48*scale, 48*scale)
         wb, hb = (ib[0]*scale, ib[1]*scale) if ib else (48*scale, 48*scale)
-        row_h = max(ha, hb) + 28
-        max_w = max(max_w, 20 + wa + 24 + wb + 20)
-        items.append((fn, ia, ib, wa, ha, wb, hb, row_h)); total_h += row_h
+        items.append((fn, ia, ib, wa, ha, wb, hb))
+    cell_w = max(wa + wb + 48 for _, _, _, wa, _, wb, _ in items)
+    rows = [items[i:i+cols] for i in range(0, len(items), cols)]
+    row_heights = [max(max(it[4], it[6]) for it in r) + 34 for r in rows]
+    max_w, total_h = cols * cell_w + 20, sum(row_heights) + 20
     canvas = bytearray([26, 28, 32, 255] * (max_w * total_h)); cy = 12
-    for fn, ia, ib, wa, ha, wb, hb, row_h in items:
-        lbl = os.path.splitext(fn)[0]
-        if not ia or not ib: lbl += " [FEHLT]"
-        elif (ia[0], ia[1]) != (ib[0], ib[1]): lbl += f" [{ia[0]}X{ia[1]} VS {ib[0]}X{ib[1]}]"
-        draw_text(canvas, max_w, 20, cy, lbl, 2); oy = cy + 20
-        if ia: blit_scaled(canvas, max_w, 20, oy, ia[2], ia[0], ia[1], scale)
-        else: draw_rect(canvas, max_w, 20, oy, wa, ha, (220, 60, 60, 255))
-        if ib: blit_scaled(canvas, max_w, 20 + wa + 24, oy, ib[2], ib[0], ib[1], scale)
-        else: draw_rect(canvas, max_w, 20 + wa + 24, oy, wb, hb, (220, 60, 60, 255))
-        cy += row_h
+    for r, rh in zip(rows, row_heights):
+        for ci, (fn, ia, ib, wa, ha, wb, hb) in enumerate(r):
+            cx = 16 + ci * cell_w
+            lbl = os.path.splitext(fn)[0] + (" [FEHLT]" if (not ia or not ib) else "")
+            draw_text(canvas, max_w, cx, cy, lbl, 2); oy = cy + 20
+            if ia: blit_scaled(canvas, max_w, cx, oy, ia[2], ia[0], ia[1], scale)
+            else: draw_rect(canvas, max_w, cx, oy, wa, ha, (220, 60, 60, 255))
+            if ib: blit_scaled(canvas, max_w, cx + wa + 16, oy, ib[2], ib[0], ib[1], scale)
+            else: draw_rect(canvas, max_w, cx + wa + 16, oy, wb, hb, (220, 60, 60, 255))
+        cy += rh
     write_png(out_png, max_w, total_h, bytes(canvas))
-    print(f"Fertig: {len(items)} Kachelpaare (200% Zoom) nach {out_png} montiert!")
+    print(f"Fertig: {len(items)} Kachelpaare ({max_w}x{total_h} px, 200% Zoom) nach {out_png} montiert!")
 
 if __name__ == "__main__":
     main()
