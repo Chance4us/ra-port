@@ -100,3 +100,12 @@ python3 tools/pal_to_gpl.py /home/user/Games/ra1-test/clean-barren/BARREN.PAL /h
 for gdir in ~/.config/GIMP/*/palettes; do [ -d "\(gdir" ] && cp /home/user/Games/ra1-test/BARREN.gpl "\)gdir/"; done
 ```
 *Danach erscheint **„Red Alert BARREN“** in GIMP unter **Fenster → Andockbare Dialoge → Paletten** (wichtig: beim Malen immer einen harten 1-Pixel-Pinsel ohne Kantenglättung verwenden).*
+
+---
+
+### Zwei Theater nebeneinander vergleichen (`compare_tiles.py` & `render_tem.py`)
+Erzeugt eine pixelgenaue 200-%-Vergleichstafel (links `BARREN`, rechts `TEMPERATE`), inklusive Markierung fehlender Kacheln oder abweichender Abmessungen:
+```bash
+python3 tools/render_tem.py /home/user/Games/ra1-test/temperate /home/user/Games/ra1-test/clean-temperate-previews
+python3 tools/compare_tiles.py /home/user/Games/ra1-test/clean-barren-previews /home/user/Games/ra1-test/clean-temperate-previews /home/user/Games/ra1-test/compare_bar_tem.png 2
+```
