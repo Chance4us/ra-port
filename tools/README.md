@@ -1,0 +1,83 @@
+# Red Alert `.MIX` & Theater-Modding-Werkzeuge
+
+Diese Skripte dienen dazu, Red-Alert-`.MIX`-Archive (z. B. `BARREN.MIX`) zu entpacken, Grafiken zu prüfen oder zu bereinigen und anschließend wieder als spielbare `.MIX`-Datei zusammenzupacken.
+
+---
+
+## Übersicht der Skripte
+
+| Skript | Aufgabe |
+| :--- | :--- |
+| **`unpack_mix.py`** | Entpackt eine `.MIX`-Datei (verschlüsselt oder unverschlüsselt) und benennt bekannte Dateien automatisch in Klarnamen um (`CLEAR1.BAR`, `BARREN.PAL` usw.). |
+| **`clean_bar_speckles.py`** | Entfernt fehlerhafte weiße/hellgraue Pixel direkt in den entpackten Terrain-`.BAR`-Dateien und ersetzt sie durch die umliegende Nachbarfarbe. |
+| **`render_bar.py`** | Exportiert alle Terrain-`IconSet`-Kacheln (`24×24`-Blöcke) als deckende RGBA-PNG-Vorschaubilder. |
+| **`render_shp.py`** | Exportiert alle `.SHP`-Objektsprites (Bäume, Erze, Krater, Steine) als transparente RGBA-PNGs inklusive halbtransparentem Schatten. |
+| **`pack_mix.py`** | Packt alle Dateien aus einem Arbeitsordner wieder in eine gültige, nach `signed int32`-CRC sortierte `.MIX`-Datei zusammen. |
+
+---
+
+## Schritt-für-Schritt-Workflow
+
+### 1. `.MIX`-Archiv entpacken
+Entpackt die originale `BARREN.MIX.orig` in einen sauberen Arbeitsordner:
+```bash
+cd ~/Games/ra-port
+rm -rf /home/user/Games/ra1-test/clean-barren
+python3 tools/unpack_mix.py build-linux/assets/redalert/allies/BARREN.MIX.orig /home/user/Games/ra1-test/clean-barren
+```
+*Hinweis: Eventuell übrig bleibende `0x........bin`-Dateien sind gültige Archiv-Einträge ohne Eintrag in der Namensliste – bitte einfach im Ordner belassen.*
+
+---
+
+### 2. Weiße Pixel-Sprenkel direkt in den `.BAR`-Dateien bereinigen *(optional)*
+Korrigiert Pixelfehler direkt in den `.BAR`-Dateien im Arbeitsordner:
+```bash
+python3 tools/clean_bar_speckles.py /home/user/Games/ra1-test/clean-barren
+```
+
+---
+
+### 3. Vorschaubilder als RGBA-PNGs erzeugen *(zum Anschauen / Bearbeiten)*
+Exportiert Terrain-Kacheln und `.SHP`-Sprites in getrennte Vorschau-Ordner:
+```bash
+python3 tools/render_bar.py /home/user/Games/ra1-test/clean-barren /home/user/Games/ra1-test/clean-barren-previews
+python3 tools/render_shp.py /home/user/Games/ra1-test/clean-barren /home/user/Games/ra1-test/barren-shp-previews
+```
+
+---
+
+### 4. Kacheln austauschen oder anpassen
+Im Arbeitsordner `/home/user/Games/ra1-test/clean-barren/` kannst du einzelne `.BAR`-Dateien direkt kopieren oder ersetzen (z. B. `cp B1.BAR B4.BAR`), solange die Kachelabmessungen (`MapWidth × MapHeight`) zusammenpassen.
+
+---
+
+### 5. Arbeitsordner wieder zu `BARREN.MIX` zusammenpacken & ins Spiel kopieren
+Packt alle Dateien aus dem Arbeitsordner in eine neue `BARREN.MIX` und verteilt sie auf beide Fraktionsordner:
+```bash
+python3 tools/pack_mix.py /home/user/Games/ra1-test/clean-barren build-linux/assets/redalert/allies/BARREN.MIX
+cp build-linux/assets/redalert/allies/BARREN.MIX build-linux/assets/redalert/soviet/BARREN.MIX
+```
+
+---
+
+### 6. Im Spiel testen
+```bash
+cd ~/Games/ra-port/build-linux && ./redalert_linux
+```
+h × MapHeight`) zusammenpassen.
+
+---
+
+### 5. Arbeitsordner wieder zu `BARREN.MIX` zusammenpacken & ins Spiel kopieren
+Packt alle Dateien aus dem Arbeitsordner in eine neue `BARREN.MIX` und verteilt sie auf beide Fraktionsordner:
+```bash
+python3 tools/pack_mix.py /home/user/Games/ra1-test/clean-barren build-linux/assets/redalert/allies/BARREN.MIX
+cp build-linux/assets/redalert/allies/BARREN.MIX build-linux/assets/redalert/soviet/BARREN.MIX
+```
+
+---
+
+### 6. Im Spiel testen
+```bash
+cd ~/Games/ra-port/build-linux && ./redalert_linux
+```
