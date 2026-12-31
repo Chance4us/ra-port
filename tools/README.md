@@ -81,3 +81,12 @@ cp build-linux/assets/redalert/allies/BARREN.MIX build-linux/assets/redalert/sov
 ```bash
 cd ~/Games/ra-port/build-linux && ./redalert_linux
 ```
+
+---
+
+### Bearbeitete PNG-Grafiken wieder zurück in `.BAR` umwandeln (`png_to_bar.py`)
+Wenn du ein Vorschaubild (z. B. `HILL01.png` oder einen Baum `T01.png`) in GIMP/Krita bearbeitet hast, spielst du es so in den Arbeitsordner zurück:
+```bash
+python3 tools/png_to_bar.py /home/user/Games/ra1-test/clean-barren-previews/HILL01.png /home/user/Games/ra1-test/clean-barren/HILL01.BAR
+```
+*Hinweis: Das Skript erkennt automatisch Terrain-Kacheln (`IconSet`) und `.SHP`-Sprites (inklusive Transparenz und halbtransparentem Schatten).*
