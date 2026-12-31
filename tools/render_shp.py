@@ -69,6 +69,8 @@ def decode_shp_frame0(blob, pal):
     for i, c in enumerate(raw):
         if c == 0:
             rgba[i*4:i*4+4] = b"\x00\x00\x00\x00"
+        elif c == 4:
+            rgba[i*4:i*4+4] = b"\x00\x00\x00\x80"
         else:
             r, g, b = pal[c]
             rgba[i*4:i*4+4] = bytes((r, g, b, 255))
