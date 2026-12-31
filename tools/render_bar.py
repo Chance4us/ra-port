@@ -42,11 +42,8 @@ def decode_iconset(blob, pal):
                 for px in range(24):
                     c = blob[src + py * 24 + px]
                     dst = ((ty * 24 + py) * img_w + (tx * 24 + px)) * 4
-                    if c == 0:
-                        rgba[dst:dst+4] = b"\x00\x00\x00\x00"
-                    else:
-                        r, g, b = pal[c]
-                        rgba[dst:dst+4] = bytes((r, g, b, 255))
+                    r, g, b = pal[c]
+                    rgba[dst:dst+4] = bytes((r, g, b, 255))
     return img_w, img_h, bytes(rgba)
 
 def main():
