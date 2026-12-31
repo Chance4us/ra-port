@@ -91,7 +91,7 @@ def update_iconset(blob, img_w, img_h, rgba, match_fn):
     if len(blob) < 0x28:
         return None
     w, h, cnt, alloc, mw, mh, total_sz, icons_off, pal_off, rem_off, trans_off, cmap_off, map_off = struct.unpack("<hhhhhhiiiiiii", blob[:0x28])
-    if w != 24 or h != 24 or cnt <= 0 or icons_off < 0x28 or icons_off + 576 * cnt > len(blob):
+    if w != 24 or h != 24 or cnt <= 0 or icons_off < 0x28 or map_off <= icons_off or map_off > len(blob):
         return None
     if mw <= 0 or mh <= 0:
         mw, mh = cnt, 1
@@ -104,7 +104,7 @@ def update_iconset(blob, img_w, img_h, rgba, match_fn):
             idx = ty * mw + tx
             if idx >= len(tile_map): continue
             sub = tile_map[idx]
-            if sub == 255 or sub >= cnt: continue
+            if sub == 255 or sub >= (map_off - icons_off) // 576: continue
             dst = icons_off + sub * 576
             for py in range(24):
                 for px in range(24):
