@@ -90,3 +90,13 @@ Wenn du ein Vorschaubild (z. B. `HILL01.png` oder einen Baum `T01.png`) in GIMP/
 python3 tools/png_to_bar.py /home/user/Games/ra1-test/clean-barren-previews/HILL01.png /home/user/Games/ra1-test/clean-barren/HILL01.BAR
 ```
 *Hinweis: Das Skript erkennt automatisch Terrain-Kacheln (`IconSet`) und `.SHP`-Sprites (inklusive Transparenz und halbtransparentem Schatten).*
+
+---
+
+### GIMP-Farbpalette (`.gpl`) aus `BARREN.PAL` erzeugen (`pal_to_gpl.py`)
+Damit du beim Bearbeiten der PNGs in GIMP exakt die 256 Originalfarben von Red Alert (inklusive Kennzeichnung von Transparenz-, Schatten- und Spielerfarben) zur Auswahl hast:
+```bash
+python3 tools/pal_to_gpl.py /home/user/Games/ra1-test/clean-barren/BARREN.PAL /home/user/Games/ra1-test/BARREN.gpl "Red Alert BARREN"
+for gdir in ~/.config/GIMP/*/palettes; do [ -d "\(gdir" ] && cp /home/user/Games/ra1-test/BARREN.gpl "\)gdir/"; done
+```
+*Danach erscheint **„Red Alert BARREN“** in GIMP unter **Fenster → Andockbare Dialoge → Paletten** (wichtig: beim Malen immer einen harten 1-Pixel-Pinsel ohne Kantenglättung verwenden).*
