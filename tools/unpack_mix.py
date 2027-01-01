@@ -18,7 +18,12 @@ def build_name_lookup(repo_root):
         ".PAL", ".SHP", ".INI", ".CPS", ".WSA", ".AUD", ".FNT", ".VQA"
     ]
     specials = [
-        "BARREN.PAL", "DESERT.PAL", "JUNGLE.PAL", "WINTER.PAL",
+        "BARREN.PAL",
+    "CONQUER.MIX", "REDALERT.MIX", "HIRES.MIX", "LORES.MIX", "LOCAL.MIX",
+    "GENERAL.MIX", "TEMPERAT.MIX", "SNOW.MIX", "INTERIOR.MIX", "DESERT.MIX",
+    "SCORES.MIX", "SOUNDS.MIX", "SPEECH.MIX", "MOVIES1.MIX", "MOVIES2.MIX",
+    "ALLIES.MIX", "RUSSIAN.MIX", "TRANSIT.MIX",
+ "DESERT.PAL", "JUNGLE.PAL", "WINTER.PAL",
         "TEMPERAT.PAL", "SNOW.PAL", "INTERIOR.PAL", "CAVE.PAL",
         "CLEAR1.BAR", "CLEAR1.DES", "CLEAR1.TEM", "CLEAR1.SNO"
     ]
@@ -30,6 +35,12 @@ def build_name_lookup(repo_root):
         txt = open(cpp, encoding="latin-1").read()
         for m in re.findall(r'"([A-Z0-9_]{1,8})"', txt):
             stems.add(m.upper())
+
+    
+    for prefix, end in [("T", 17), ("TC", 5), ("GOLD", 4), ("GEM", 4), ("V", 18), ("ICE", 5), ("CR", 6), ("SC", 6), ("BIB", 3), ("CORPSE", 3)]:
+        for i in range(1, end + 1):
+            stems.add(f"{prefix}{i:02d}" if prefix in ("T", "TC", "GOLD", "GEM", "V", "ICE") else f"{prefix}{i}")
+    stems.update(["MOVEFLSH", "ELECTRO", "MINE", "HEAR"])
 
     for st in stems:
         for ext in exts:
