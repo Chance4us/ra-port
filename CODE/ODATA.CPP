@@ -854,10 +854,18 @@ void OverlayTypeClass::Init(TheaterType theater)
 
 			if (overlay.IsTheater) {
 				_makepath(fullname, NULL, NULL, overlay.IniName, Theaters[theater].Suffix);
+				overlay.ImageData = MFCD::Retrieve(fullname);
+			} else if (theater == THEATER_BARREN && index == OVERLAY_WATER_CRATE) {
+				_makepath(fullname, NULL, NULL, overlay.IniName, Theaters[theater].Suffix);
+				overlay.ImageData = MFCD::Retrieve(fullname);
+				if (overlay.ImageData == NULL) {
+					_makepath(fullname, NULL, NULL, overlay.IniName, ".SHP");
+					overlay.ImageData = MFCD::Retrieve(fullname);
+				}
 			} else {
 				_makepath(fullname, NULL, NULL, overlay.IniName, ".SHP");
+				overlay.ImageData = MFCD::Retrieve(fullname);
 			}
-			overlay.ImageData = MFCD::Retrieve(fullname);
 			if (overlay.ImageData == NULL && overlay.IsTheater && theater >= THEATER_WINTER) {
 				_makepath(fullname, NULL, NULL, overlay.IniName, "TEM");
 				overlay.ImageData = MFCD::Retrieve(fullname);
