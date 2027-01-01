@@ -112,12 +112,14 @@ def update_iconset(blob, img_w, img_h, rgba, match_fn):
                     out[dst + py * 24 + px] = match_fn(rgba[p], rgba[p+1], rgba[p+2])
     return bytes(out)
 
-def update_shp(blob, img_w, img_h, rgba, match_fn):
+def update_shp(blob, img_w, img_h, rgba, match_fn, frame_idx=0):
     if len(blob) < 14:
         return None
     frames, _, _, w, h, _, _ = struct.unpack("<HHHHHHH", blob[:14])
     if frames == 0 or frames > 512 or w == 0 or h == 0 or len(blob) < 14 + (frames + 1) * 8:
         return None
+    if frame_idx < 0 or frame_idx >= frames:
+        raise ValueError(f"Frame {frame_idx} nicht vorhanden (0..{frames-1})")
     if img_w != w or img_h != h:
         raise ValueError(f"Sprite-Groesse {img_w}x{img_h} passt nicht zu SHP {w}x{h}")
     raw_idx = bytearray(w * h)
@@ -126,31 +128,30 @@ def update_shp(blob, img_w, img_h, rgba, match_fn):
         if a < 64: raw_idx[i] = 0
         elif a < 200: raw_idx[i] = 4
         else: raw_idx[i] = match_fn(r, g, b)
-    comp0 = lcw_compress_raw(bytes(raw_idx))
-    offs = []
+    comp = lcw_compress_raw(bytes(raw_idx))
+    entries = []
     for f in range(frames + 1):
-        off, fl = struct.unpack("<IB", blob[14 + f*8 : 19 + f*8])
-        offs.append((off & 0x00FFFFFF, fl))
-    old_data_start = offs[0][0]
-    old_f1_start = offs[1][0]
-    delta = len(comp0) - (old_f1_start - old_data_start)
-    hdr = bytearray(blob[:old_data_start])
-    for f in range(1, frames + 1):
-        new_off = offs[f][0] + delta
-        struct.pack_into("<I", hdr, 14 + f*8, (new_off & 0x00FFFFFF) | (offs[f][1] << 24))
-    struct.pack_into("<H", hdr, 10, max(len(comp0), struct.unpack("<H", blob[10:12])[0]))
-    return bytes(hdr) + comp0 + blob[old_f1_start:]
-    for f in range(1, frames + 1):
-        new_off = offs[f][0] + delta
-        struct.pack_into("<I", hdr, 14 + f*8, (new_off & 0x00FFFFFF) | (offs[f][1] << 24))
-    struct.pack_into("<H", hdr, 10, max(len(comp0), struct.unpack("<H", blob[10:12])[0]))
-    return bytes(hdr) + comp0 + blob[old_f1_start:]
+        off_u32, ref_u32 = struct.unpack("<II", blob[14 + f*8 : 22 + f*8])
+        entries.append([off_u32 & 0x00FFFFFF, (off_u32 >> 24) & 0xFF, ref_u32])
+    old_start = entries[frame_idx][0]
+    old_end = entries[frame_idx + 1][0]
+    delta = len(comp) - (old_end - old_start)
+    entries[frame_idx][1] = 0x80
+    entries[frame_idx][2] = 0
+    for f in range(frame_idx + 1, frames + 1):
+        entries[f][0] += delta
+    hdr = bytearray(blob[:entries[0][0]])
+    for f in range(frames + 1):
+        struct.pack_into("<II", hdr, 14 + f*8, (entries[f][0] & 0x00FFFFFF) | (entries[f][1] << 24), entries[f][2])
+    struct.pack_into("<H", hdr, 10, max(len(comp), struct.unpack("<H", blob[10:12])[0]))
+    return bytes(hdr) + blob[entries[0][0]:old_start] + comp + blob[old_end:]
 
 def main():
     if len(sys.argv) < 3:
-        print("Verwendung: python3 tools/png_to_bar.py <bild.png> <ziel_bar_datei_im_arbeitsordner>")
+        print("Verwendung: python3 tools/png_to_bar.py <bild.png> <ziel_bar_datei_im_arbeitsordner> [frame_index]")
         sys.exit(1)
     png_path, bar_path = sys.argv[1], sys.argv[2]
+    frame_idx = int(sys.argv[3]) if len(sys.argv) >= 4 else 0
     work_dir = os.path.dirname(os.path.abspath(bar_path))
     pal = load_palette(os.path.join(work_dir, "BARREN.PAL"))
     img_w, img_h, rgba = read_rgba_png(png_path)
@@ -158,12 +159,12 @@ def main():
     # Für Terrain-Kacheln weiße UI-Indizes (15, 255) meiden; für SHPs Index 0 (Transparenz) und 4 (Schatten) reservieren
     res = update_iconset(orig, img_w, img_h, rgba, build_color_matcher(pal, {15, 255}))
     if res is None:
-        res = update_shp(orig, img_w, img_h, rgba, build_color_matcher(pal, {0, 4, 15, 255}))
+        res = update_shp(orig, img_w, img_h, rgba, build_color_matcher(pal, {0, 4, 15, 255}), frame_idx=frame_idx)
     if res is None:
         raise ValueError(f"Unbekanntes Zielformat in {bar_path}")
     with open(bar_path, "wb") as f:
         f.write(res)
-    print(f"Aktualisiert: {png_path} -> {bar_path}")
+    print(f"Aktualisiert: {png_path} -> {bar_path} (Frame {frame_idx})")
 
 if __name__ == "__main__":
     main()
