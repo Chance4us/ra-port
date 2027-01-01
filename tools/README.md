@@ -21,6 +21,7 @@ Diese Skripte dienen dazu, Red-Alert-`.MIX`-Archive (z. B. `BARREN.MIX`) zu entp
 | **`convert_theater.py`** | Hilfsskript zur Konvertierung von Theater-Assets zwischen verschiedenen Red-Alert-Theatern. |
 | **`pack_mix.py`** | Packt alle Dateien aus einem Arbeitsordner wieder in eine gültige, nach `signed int32`-CRC sortierte `.MIX`-Datei zusammen. |
 | **`barren_patch.sh`** | Erstellt und wendet binäre `xdelta3`-Delta-Patches (`.vcdiff`) an, um Änderungen an `BARREN.MIX` ohne Weitergabe geschützter Originaldateien zu verteilen. |
+| **`barren_fix.vcdiff`** | Fertiger binärer `xdelta3`-Delta-Patch (~5 KB) für `BARREN.MIX` (behebt Kachelgrößen, Begehbarkeit, Wasser-Crate und Grafikfehler auf Basis der Original-`BARREN.MIX`). |
 | **`setup_multilang_assets.py`** | Richtet mehrsprachige Spiel-Assets für verschiedene Sprachversionen ein. |
 
 ---
@@ -91,15 +92,13 @@ cd ~/Games/ra-port/build-linux && ./redalert_linux
 
 ---
 
-### 7. Binären Delta-Patch für `BARREN.MIX` erstellen & anwenden (`barren_patch.sh`)
-Da `BARREN.MIX` nicht direkt im Repository verteilt werden soll, erzeugt `barren_patch.sh` mithilfe von `xdelta3` (`sudo apt install xdelta3`) einen kompakten binären Differenz-Patch (`.vcdiff`). Dieser enthält ausschließlich unsere Anpassungen (Kachelgrößen, Begehbarkeit, Paletten-Fixes und bereinigte Grafiken) und funktioniert nur in Kombination mit der vom Nutzer selbst bereitgestellten Original-`BARREN.MIX`:
+### 7. Fertigen Delta-Patch `tools/barren_fix.vcdiff` anwenden oder neu erzeugen (`barren_patch.sh`)
+Im Verzeichnis `tools/` liegt bereits der fertige binäre `xdelta3`-Patch **`tools/barren_fix.vcdiff`**. Er enthält ausschließlich unsere Anpassungen (Kachelgrößen, Begehbarkeit, Paletten-/Grafik-Fixes und `WWCRATE.BAR`) und funktioniert nur mit der vom Nutzer selbst bereitgestellten Original-`BARREN.MIX`:
 ```bash
-# 1. Delta-Patch aus Original- und modifizierter BARREN.MIX erzeugen
-./tools/barren_patch.sh create /pfad/zur/original/BARREN.MIX build-linux/assets/redalert/allies/BARREN.MIX barren_fix.vcdiff
-
-# 2. Delta-Patch auf eine lokal vorhandene Original-BARREN.MIX anwenden
-./tools/barren_patch.sh apply /pfad/zur/original/BARREN.MIX barren_fix.vcdiff build-linux/assets/redalert/allies/BARREN.MIX
+# 1. Fertigen Patch auf eine vorhandene Original-BARREN.MIX anwenden
+./tools/barren_patch.sh apply build-linux/assets/redalert/allies/BARREN.MIX.orig tools/barren_fix.vcdiff build-linux/assets/redalert/allies/BARREN.MIX
 cp build-linux/assets/redalert/allies/BARREN.MIX build-linux/assets/redalert/soviet/BARREN.MIX
-```
 
----
+# 2. Optional: Delta-Patch nach eigenen Änderungen neu erzeugen
+./tools/barren_patch.sh create build-linux/assets/redalert/allies/BARREN.MIX.orig build-linux/assets/redalert/allies/BARREN.MIX tools/barren_fix.vcdiff
+```
