@@ -12,6 +12,7 @@ Diese Skripte dienen dazu, Red-Alert-`.MIX`-Archive (z. B. `BARREN.MIX`) zu entp
 | **`clean_bar_speckles.py`** | Entfernt fehlerhafte weiße/hellgraue Pixel direkt in den entpackten Terrain-`.BAR`-Dateien und ersetzt sie durch die umliegende Nachbarfarbe. |
 | **`render_bar.py`** | Exportiert alle Terrain-`IconSet`-Kacheln (`24×24`-Blöcke) als deckende RGBA-PNG-Vorschaubilder. |
 | **`render_shp.py`** | Exportiert alle `.SHP`-Objektsprites (Bäume, Erze, Krater, Steine) als transparente RGBA-PNGs inklusive halbtransparentem Schatten. |
+| **`barren_patch.sh`** | Erstellt und wendet binäre `xdelta3`-Delta-Patches (`.vcdiff`) an, um Änderungen an `BARREN.MIX` ohne Weitergabe geschützter Originaldateien zu verteilen. |
 | **`pack_mix.py`** | Packt alle Dateien aus einem Arbeitsordner wieder in eine gültige, nach `signed int32`-CRC sortierte `.MIX`-Datei zusammen. |
 
 ---
@@ -108,4 +109,18 @@ Erzeugt eine pixelgenaue 200-%-Vergleichstafel (links `BARREN`, rechts `TEMPERAT
 ```bash
 python3 tools/render_tem.py /home/user/Games/ra1-test/temperate /home/user/Games/ra1-test/clean-temperate-previews
 python3 tools/compare_tiles.py /home/user/Games/ra1-test/clean-barren-previews /home/user/Games/ra1-test/clean-temperate-previews /home/user/Games/ra1-test/compare_bar_tem.png 2
+```
+
+---
+
+### Binären Delta-Patch für `BARREN.MIX` erstellen & anwenden (`barren_patch.sh`)
+Da `BARREN.MIX` nicht direkt im Repository verteilt werden soll, erzeugt `barren_patch.sh` mithilfe von `xdelta3` (`sudo apt install xdelta3`) einen kompakten binären Differenz-Patch (`.vcdiff`). Dieser enthält ausschließlich unsere Anpassungen (Kachelgrößen, Begehbarkeit, Paletten-Fixes und bereinigte Grafiken) und funktioniert nur in Kombination mit der vom Nutzer selbst bereitgestellten Original-`BARREN.MIX`:
+
+```bash
+# 1. Delta-Patch aus Original- und modifizierter BARREN.MIX erzeugen
+./tools/barren_patch.sh create /pfad/zur/original/BARREN.MIX build-linux/assets/redalert/allies/BARREN.MIX barren_fix.vcdiff
+
+# 2. Delta-Patch auf eine lokal vorhandene Original-BARREN.MIX anwenden
+./tools/barren_patch.sh apply /pfad/zur/original/BARREN.MIX barren_fix.vcdiff build-linux/assets/redalert/allies/BARREN.MIX
+cp build-linux/assets/redalert/allies/BARREN.MIX build-linux/assets/redalert/soviet/BARREN.MIX
 ```
