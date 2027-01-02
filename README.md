@@ -143,6 +143,8 @@ Those directories are ignored by git. They should contain original disc-root sty
 
 The Android and iOS debug builds use the same ignored `assets/redalert` tree. Gradle copies those local files into generated Android debug assets, and the iOS CMake target copies them into the debug app bundle. They are not checked in and they are not used for release packaging.
 
+For the `BARREN` theater, `tools/barren_fix.vcdiff` provides an optional `xdelta3` binary delta patch (with no original assets included) to update a user-supplied `BARREN.MIX`; see `tools/README.md` for patch application and `.MIX`/map modding tools.
+
 ## Build From Source
 
 Configure and build on macOS:
@@ -445,6 +447,7 @@ tests/run_script_tests.sh
 | `ios/` | CMake/Xcode iOS app target |
 | `WIN32LIB/`, `WINVQ/` | Legacy support libraries used by the port |
 | `scripts/` | Asset preparation, run helpers, smoke capture, Linux include overlay generation |
+| `tools/` | `.MIX` archive tools, theater map converter, sprite/tile previewers, and `BARREN.MIX` delta patch (`tools/README.md`) |
 | `tests/` | Focused source-level and shim tests |
 | `docs/` | Fork changes, validation handoffs, and remaining project work |
 | `presentation/` | Optional widescreen title artwork and its provenance |
