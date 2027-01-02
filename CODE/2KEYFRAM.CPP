@@ -53,8 +53,8 @@ char		*TheaterShapeBufferPtr = NULL;
 int			TotalTheaterShapes = 0;
 
 
-#define MAX_SLOTS 4000
-#define THEATER_SLOT_START 1000
+#define MAX_SLOTS 5000
+#define THEATER_SLOT_START 2000
 
 uintptr_t	*KeyFrameSlots [MAX_SLOTS];
 int 	TotalSlotsUsed=0;
@@ -274,6 +274,10 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 				TheaterSlotTag[TheaterSlotsUsed] = (uintptr_t)keyfr;
 				TheaterSlotsUsed++;
 			} else {
+				if (TotalSlotsUsed >= THEATER_SLOT_START) {
+					keyfr->x = 0;
+					return ((unsigned long)(uintptr_t)buffptr);
+				}
 				keyfr->y = TotalSlotsUsed;
 				TotalSlotsUsed++;
 			}
@@ -445,7 +449,10 @@ unsigned long Build_Frame(void const *dataptr, unsigned short framenumber, void 
 			return (return_value);
 
 		} else {
-
+			if (!BigShapeBufferStart || (BigShapeBufferPtr - BigShapeBufferStart) + (long)length + (long)keyfr->height + 256 >= (long)BigShapeBufferLength) {
+				ReallocShapeBufferFlag = TRUE;
+				return ((unsigned long)(uintptr_t)buffptr);
+			}
 
 			return_value=(unsigned long)BigShapeBufferPtr;
 			temp_shape_ptr = BigShapeBufferPtr + keyfr->height+sizeof(ShapeHeaderType);
