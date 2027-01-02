@@ -307,7 +307,8 @@ void PowerClass::AI(KeyNumType &input, int x, int y)
 			** If we need to move the drain height then do so.
 			*/
 			if (DrainHeight != DesiredDrainHeight) {
-				DrainHeight += DrainDir;
+				int step = (abs(DesiredDrainHeight - DrainHeight) > 1) ? 2 : 1;
+				DrainHeight += DrainDir * step;
 			}
 		}
 
@@ -385,27 +386,8 @@ void PowerClass::Refresh_Cells(CELL cell, short const * list)
  *=========================================================================*/
 int PowerClass::Power_Height(int value)
 {
-	int num		= value/ POWER_STEP_LEVEL;		// figure out the initial num of DRAIN_VALUE's
-	int retval	= 0;									// currently there is no power
-
-	/*
-	** Loop through the different hundreds figuring out the fractional piece
-	** of each.
-	*/
-	for (int lp = 0; lp < num; lp ++)  {
-		retval  = retval + (((POWER_HEIGHT - 2) - retval) / POWER_STEP_FACTOR);
-		value  -= POWER_STEP_LEVEL;
-	}
-
-	/*
-	** Adjust the retval to factor in the remainder
-	*/
-	if (value) {
-		retval = retval + (((((POWER_HEIGHT - 2) - retval) / POWER_STEP_FACTOR) * value) / POWER_STEP_LEVEL);
-	}
-
-	retval = Bound(retval, 0, POWER_HEIGHT-2);
-	return(retval);
+	int retval = (value > 0) ? ((value * (POWER_HEIGHT - 2)) / ((PlayerPtr && (PlayerPtr->Power > 1600 || PlayerPtr->Drain > 1600)) ? ((PlayerPtr->Power > PlayerPtr->Drain) ? PlayerPtr->Power : PlayerPtr->Drain) : 1600)) : 0;
+	return Bound(retval, 0, POWER_HEIGHT - 2);
 }
 
 
