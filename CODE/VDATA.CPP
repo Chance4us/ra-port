@@ -543,6 +543,26 @@ void VesselTypeClass::One_Time(void)
 	}
 }
 
+void VesselTypeClass::Init(TheaterType theater)
+{
+	if (theater != LastTheater) {
+		for (VesselType index = VESSEL_FIRST; index < VESSEL_COUNT; index++) {
+			char fullname[_MAX_FNAME+_MAX_EXT];
+			VesselTypeClass const & uclass = As_Reference(index);
+			void const * img = NULL;
+			if (theater == THEATER_BARREN) {
+				_makepath(fullname, NULL, NULL, uclass.Graphic_Name(), ".BAR");
+				img = MFCD::Retrieve(fullname);
+			}
+			if (img == NULL) {
+				_makepath(fullname, NULL, NULL, uclass.Graphic_Name(), ".SHP");
+				img = MFCD::Retrieve(fullname);
+			}
+			((void const *&)uclass.ImageData) = img;
+		}
+	}
+}
+
 
 /***********************************************************************************************
  * VesselTypeClass::Turret_Adjust -- Adjust turret offset according to facing specified.       *

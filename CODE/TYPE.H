@@ -1061,7 +1061,7 @@ class VesselTypeClass : public TechnoTypeClass
 		static void Init_Heap(void);
 		static VesselType From_Name(char const * name);
 		static VesselTypeClass & As_Reference(VesselType type);
-		static void Init(TheaterType ) {};
+		static void Init(TheaterType theater);
 		static void One_Time(void);
 		static void Prep_For_Add(void);
 

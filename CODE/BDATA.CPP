@@ -3322,6 +3322,33 @@ void BuildingTypeClass::Init(TheaterType theater)
 					}
 					classptr->Init_Anim(BSTATE_CONSTRUCTION, 0, count, timedelay);
 				}
+			} else if (sindex == STRUCT_SHIP_YARD || sindex == STRUCT_SUB_PEN) {
+				void const * img = NULL;
+				void const * bld = NULL;
+				if (theater == THEATER_BARREN) {
+					_makepath(fullname, NULL, NULL, classptr->Graphic_Name(), ".BAR");
+					img = MFCD::Retrieve(fullname);
+					sprintf(fullname, "%sMAKE.BAR", classptr->Graphic_Name());
+					bld = MFCD::Retrieve(fullname);
+				}
+				if (img == NULL) {
+					_makepath(fullname, NULL, NULL, classptr->Graphic_Name(), ".SHP");
+					img = MFCD::Retrieve(fullname);
+				}
+				if (bld == NULL) {
+					sprintf(fullname, "%sMAKE.SHP", classptr->Graphic_Name());
+					bld = MFCD::Retrieve(fullname);
+				}
+				((void const *&)classptr->ImageData) = img;
+				((void const *&)classptr->BuildupData) = bld;
+				if (classptr->BuildupData) {
+					int timedelay = 1;
+					int count = Get_Build_Frame_Count(classptr->BuildupData);
+					if (count != 0) {
+						timedelay = (5 * TICKS_PER_SECOND) / count;
+					}
+					classptr->Init_Anim(BSTATE_CONSTRUCTION, 0, count, timedelay);
+				}
 			}
 		}
 	}
