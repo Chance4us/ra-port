@@ -224,6 +224,7 @@ void PowerClass::Draw_It(bool complete)
 
 					LogicPage->Fill_Rect(RadX+(5*RESFACTOR), bottom-power_height, RadX+(5*RESFACTOR)+1, bottom, color2);
 					LogicPage->Fill_Rect(RadX+(6*RESFACTOR), bottom-power_height, RadX+(6*RESFACTOR)+1, bottom, color1);
+					if (PlayerPtr->Power > 0 && PlayerPtr->Drain <= PlayerPtr->Power && (PlayerPtr->Power - PlayerPtr->Drain) <= 200) { int warn_h = (4 * RESFACTOR > power_height) ? power_height : 4 * RESFACTOR; LogicPage->Fill_Rect(RadX+(5*RESFACTOR), bottom-power_height, RadX+(5*RESFACTOR)+1, bottom-power_height+warn_h, 211); LogicPage->Fill_Rect(RadX+(6*RESFACTOR), bottom-power_height, RadX+(6*RESFACTOR)+1, bottom-power_height+warn_h, 214); }
 				}
 
 				/*
