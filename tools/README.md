@@ -67,7 +67,7 @@ python3 tools/compare_tiles.py /home/user/Games/ra1-test/clean-barren-previews /
 ```bash
 # Farbpalette für GIMP erzeugen (256 Originalfarben inkl. Transparenz-, Schatten- und Spielerfarben)
 python3 tools/pal_to_gpl.py /home/user/Games/ra1-test/clean-barren/BARREN.PAL /home/user/Games/ra1-test/BARREN.gpl "Red Alert BARREN"
-for gdir in ~/.config/GIMP/*/palettes; do [ -d "\(gdir" ] && cp /home/user/Games/ra1-test/BARREN.gpl "\)gdir/"; done
+for gdir in ~/.config/GIMP/*/palettes; do [ -d "$gdir" ] && cp /home/user/Games/ra1-test/BARREN.gpl "$gdir/"; done
 
 # Bearbeitete RGBA-PNG-Grafik wieder zurück in .BAR schreiben
 python3 tools/png_to_bar.py /home/user/Games/ra1-test/clean-barren-previews/SH01.png /home/user/Games/ra1-test/clean-barren/SH01.BAR
@@ -101,4 +101,51 @@ cp build-linux/assets/redalert/allies/BARREN.MIX build-linux/assets/redalert/sov
 
 # 2. Optional: Delta-Patch nach eigenen Änderungen neu erzeugen
 ./tools/barren_patch.sh create build-linux/assets/redalert/allies/BARREN.MIX.orig build-linux/assets/redalert/allies/BARREN.MIX tools/barren_fix.vcdiff
+```
+
+---
+
+### 8. Karten & Einzelmissionen aus `.MIX`-Archiven entpacken und konvertieren (`unpack_mix.py`, `convert_theater.py`)
+
+Alle Karten in Red Alert 1 (sowohl Einzelspieler-Missionen als auch Mehrspieler-/Skirmish-Karten und RAED-Exporte) liegen als Text-`.INI`-Dateien mit Base64-komprimiertem `[MapPack]` vor.
+
+#### Wo welche Karten gespeichert sind:
+
+| Archiv-Pfad | Enthaltene Karten |
+| :--- | :--- |
+| **`MAIN.MIX` → `GENERAL.MIX`** | Alle Standard-Multiplayer-/Skirmish-Karten (z. B. *Marooned II*, *Central Conflict*) sowie alle Einzelspieler-Kampagnenmissionen des Hauptspiels (Allied & Soviet) |
+| **`EXPAND.MIX`** | Einzelspieler-Missionen und Multiplayer-Karten aus *Counterstrike* (*Gegenangriff*) |
+| **`EXPAND2.MIX`** | Einzelspieler-Missionen und Multiplayer-Karten aus *The Aftermath* (*Vergeltungsschlag*) |
+
+#### Schritt A: Karten aus `GENERAL.MIX` entpacken & per Kartennamen finden
+Da Karten-Dateinamen in `GENERAL.MIX` teilweise als `0x........bin` entpackt werden, ihr Inhalt aber reiner INI-Klartext ist, lässt sich jede Karte direkt über `Name=` finden:
+```bash
+mkdir -p /tmp/ra_main /tmp/ra_gen
+python3 tools/unpack_mix.py build-linux/assets/redalert/allies/MAIN.MIX /tmp/ra_main >/dev/null
+python3 tools/unpack_mix.py /tmp/ra_main/GENERAL.MIX /tmp/ra_gen >/dev/null
+
+# Alle enthaltenen Kartennamen auflisten oder gezielt suchen:
+grep -rni "^Name=" /tmp/ra_gen/
+```
+
+#### Schritt B: Karte in andere Theater konvertieren (`convert_theater.py`)
+`convert_theater.py` erkennt das Ausgangs-Theater automatisch und erzeugt für alle passenden Ziel-Theater (`TEMPERATE`, `SNOW`, `DESERT`, `WINTER`, `JUNGLE`, `BARREN` bzw. `INTERIOR`, `CAVE`) eigene Dateien (`<name>_<THEATER>.<ext>`):
+
+```bash
+mkdir -p /tmp/ra_conv
+
+# 1. Multiplayer-/Skirmish-Karte (Endung .mpr für den Skirmish-Browser)
+cp /tmp/ra_gen/0x1E00E5FE.bin /tmp/ra_conv/marooned2.mpr
+python3 tools/convert_theater.py /tmp/ra_conv/marooned2.mpr
+cp /tmp/ra_conv/marooned2_*.mpr build-linux/assets/redalert/allies/
+cp /tmp/ra_conv/marooned2_*.mpr build-linux/assets/redalert/soviet/
+
+# 2. Einzelspieler-Kampagnenmission (Endung .ini behalten, z. B. SCG01EA.INI)
+# Hinweis: Eine konvertierte Einzelmission überschreibt das Original nur, wenn sie
+# wieder denselben Missionsnamen (z. B. SCG01EA.INI) im Spielordner trägt.
+cp /tmp/ra_gen/<missionsdatei>.bin /tmp/ra_conv/SCG01EA.INI
+python3 tools/convert_theater.py /tmp/ra_conv/SCG01EA.INI
+cp /tmp/ra_conv/SCG01EA_BARREN.INI build-linux/assets/redalert/allies/SCG01EA.INI
+
+rm -rf /tmp/ra_main /tmp/ra_gen /tmp/ra_conv
 ```
