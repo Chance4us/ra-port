@@ -201,6 +201,10 @@ void PowerClass::Draw_It(bool complete)
 					int color1 = 3;
 					int color2 = 4;
 
+					if (PlayerPtr->Drain <= PlayerPtr->Power && (PlayerPtr->Power - PlayerPtr->Drain) <= 200) {
+						color1 = 214;
+						color2 = 4;
+					}
 					if (PlayerPtr->Drain > PlayerPtr->Power) {
 						color1 = 214;
 						color2 = 211;
@@ -224,7 +228,6 @@ void PowerClass::Draw_It(bool complete)
 
 					LogicPage->Fill_Rect(RadX+(5*RESFACTOR), bottom-power_height, RadX+(5*RESFACTOR)+1, bottom, color2);
 					LogicPage->Fill_Rect(RadX+(6*RESFACTOR), bottom-power_height, RadX+(6*RESFACTOR)+1, bottom, color1);
-					if (PlayerPtr->Power > 0 && PlayerPtr->Drain <= PlayerPtr->Power && (PlayerPtr->Power - PlayerPtr->Drain) <= 200) { int warn_h = (4 * RESFACTOR > power_height) ? power_height : 4 * RESFACTOR; LogicPage->Fill_Rect(RadX+(5*RESFACTOR), bottom-power_height, RadX+(5*RESFACTOR)+1, bottom-power_height+warn_h, 211); LogicPage->Fill_Rect(RadX+(6*RESFACTOR), bottom-power_height, RadX+(6*RESFACTOR)+1, bottom-power_height+warn_h, 214); }
 				}
 
 				/*
@@ -268,8 +271,10 @@ void PowerClass::AI(KeyNumType &input, int x, int y)
 		** If the recorded power value has changed we need to adjust for
 		** it.
 		*/
-		if (PlayerPtr->Power != RecordedPower) {
-			DesiredPowerHeight = Power_Height(PlayerPtr->Power);
+		int target_p = Power_Height(PlayerPtr->Power);
+		int target_d = Power_Height(PlayerPtr->Drain);
+		if (PlayerPtr->Power != RecordedPower || DesiredPowerHeight != target_p) {
+			DesiredPowerHeight = target_p;
 			RecordedPower		 = PlayerPtr->Power;
 			PowerBounce			 = 12;
 			if (PowerHeight > DesiredPowerHeight) {
@@ -285,8 +290,8 @@ void PowerClass::AI(KeyNumType &input, int x, int y)
 		** If the recorded drain value has changed we need to adjust for
 		** it.
 		*/
-		if (PlayerPtr->Drain != RecordedDrain) {
-			DesiredDrainHeight = Power_Height(PlayerPtr->Drain);
+		if (PlayerPtr->Drain != RecordedDrain || DesiredDrainHeight != target_d) {
+			DesiredDrainHeight = target_d;
 			RecordedDrain		 = PlayerPtr->Drain;
 			DrainBounce			 = 12;
 			if (DrainHeight > DesiredDrainHeight) {
